@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patok Maps: konverter koordinat dan hitung luas</title>
+<meta name="description" content="Ubah koordinat UTM, derajat desimal, dan DMS, serta hitung luas poligon dari titik koordinat. Dihitung di browser, tanpa unggah data.">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#EEF1EC; --surface:#F8FAF6; --ink:#14261E; --muted:#51635A;
+  --line:#C6CFC3; --field:#2F5D46; --on-field:#F8FAF6; --stake:#C0322A; --focus:#1B6FD1;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --paper:#101A15; --surface:#17241D; --ink:#E6EDE5; --muted:#9DB0A4;
+    --line:#2E4137; --field:#7BBF9A; --on-field:#0E1712; --stake:#FF7A6E; --focus:#7DB7FF;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+.wrap{max-width:860px; margin:0 auto; padding:20px 18px 64px}
+header{display:flex; align-items:center; gap:10px; padding-bottom:28px}
+header svg{flex:none; color:var(--ink)}
+.brand{font-size:1.2rem; font-weight:750; letter-spacing:-0.01em}
+h1{
+  margin:0 0 12px; font-size:clamp(1.9rem,6.2vw,2.9rem); line-height:1.1;
+  letter-spacing:-0.025em; font-weight:760; max-width:18ch;
+}
+.lead{margin:0 0 28px; color:var(--muted); max-width:58ch}
+
+[role=tablist]{display:flex; gap:4px; border-bottom:1px solid var(--line)}
+[role=tab]{
+  appearance:none; background:none; border:0; border-bottom:4px solid transparent;
+  margin-bottom:-1px; padding:10px 14px; font:inherit; font-weight:600;
+  color:var(--muted); cursor:pointer; min-height:44px;
+}
+[role=tab][aria-selected=true]{color:var(--ink); border-bottom-color:var(--stake)}
+.panel{
+  background:var(--surface); border:1px solid var(--line); border-top:0;
+  border-radius:0 0 10px 10px; padding:20px 18px 22px;
+}
+label{display:block; font-size:.875rem; color:var(--muted); margin-bottom:4px}
+input,select,textarea{
+  width:100%; min-height:44px; padding:9px 11px; font:inherit;
+  font-variant-numeric:tabular-nums; color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:6px;
+}
+textarea{
+  min-height:170px; resize:vertical; line-height:1.5;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.95rem;
+}
+:focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:12px; margin-top:14px}
+.row{margin-bottom:6px}
+.hint{font-size:.875rem; color:var(--muted); margin:8px 0 0}
+.msg{margin:16px 0 0; font-size:.95rem; color:var(--stake)}
+.msg:empty{display:none}
+.btn{
+  appearance:none; font:inherit; font-weight:600; min-height:40px; padding:7px 13px;
+  border:1px solid var(--line); border-radius:6px; background:transparent;
+  color:var(--ink); cursor:pointer;
+}
+.btn.primary{background:var(--field); border-color:var(--field); color:var(--on-field)}
+.btn.small{min-height:36px; padding:4px 10px; font-size:.875rem}
+
+.results{margin-top:20px}
+.out{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  border-left:4px solid var(--stake); padding:8px 0 8px 14px; margin-top:12px;
+}
+.out .k{font-size:.875rem; color:var(--muted)}
+.out .v{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:1.08rem; font-variant-numeric:tabular-nums; word-break:break-word;
+}
+.out .v.big{font-size:1.5rem; font-weight:600}
+.toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-top:12px}
+.toolbar > div{min-width:150px; flex:1}
+.zone-row{margin-top:20px; max-width:240px}
+
+.next{margin-top:36px; padding-top:20px; border-top:1px solid var(--line)}
+.next h2{font-size:1.05rem; margin:0 0 8px}
+.next ul{margin:0 0 14px; padding-left:20px; color:var(--muted)}
+.fine{font-size:.875rem; color:var(--muted); max-width:66ch}
+@media (prefers-reduced-motion: reduce){*{transition:none !important; animation:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="24" height="32" viewBox="0 0 24 32" aria-hidden="true">
+      <rect x="9" y="2" width="6" height="26" rx="1" fill="currentColor"/>
+      <rect x="9" y="6" width="6" height="7" fill="var(--stake)"/>
+      <path d="M4 29h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <span class="brand">Patok Maps</span>
+  </header>
+
+  <h1>Ubah koordinat dan hitung luas lahan di browser.</h1>
+  <p class="lead">Konversi UTM, derajat desimal, dan DMS, lalu hitung luas poligon dari titik-titik koordinat. Semua dihitung di perangkat Anda dan tidak ada data yang dikirim ke server.</p>
+
+  <noscript><p class="msg">Halaman ini membutuhkan JavaScript untuk menghitung.</p></noscript>
+
+  <div role="tablist" aria-label="Alat bantu">
+    <button role="tab" id="tab-konversi" aria-selected="true" aria-controls="panel-konversi">Konversi koordinat</button>
+    <button role="tab" id="tab-luas" aria-selected="false" aria-controls="panel-luas" tabindex="-1">Hitung luas</button>
+  </div>
+
+  <!-- KONVERSI -->
+  <section class="panel" id="panel-konversi" role="tabpanel" aria-labelledby="tab-konversi">
+    <div class="row">
+      <label for="srcMode">Koordinat yang Anda punya</label>
+      <select id="srcMode">
+        <option value="dec">Derajat desimal (lintang, bujur)</option>
+        <option value="dms">Derajat, menit, detik (DMS)</option>
+        <option value="utm">UTM (zona, easting, northing)</option>
+      </select>
+    </div>
+
+    <div class="grid" id="f-dec">
+      <div><label for="dLat">Lintang (negatif = selatan)</label><input id="dLat" autocomplete="off" placeholder="-6.208763"></div>
+      <div><label for="dLon">Bujur (negatif = barat)</label><input id="dLon" autocomplete="off" placeholder="106.845599"></div>
+    </div>
+
+    <div id="f-dms" hidden>
+      <div class="grid">
+        <div><label for="laD">Lintang, derajat</label><input id="laD" inputmode="decimal" autocomplete="off" placeholder="6"></div>
+        <div><label for="laM">Menit</label><input id="laM" inputmode="decimal" autocomplete="off" placeholder="12"></div>
+        <div><label for="laS">Detik</label><input id="laS" inputmode="decimal" autocomplete="off" placeholder="31.55"></div>
+        <div><label for="laH">Arah</label><select id="laH"><option value="S">LS (selatan)</option><option value="N">LU (utara)</option></select></div>
+      </div>
+      <div class="grid">
+        <div><label for="loD">Bujur, derajat</label><input id="loD" inputmode="decimal" autocomplete="off" placeholder="106"></div>
+        <div><label for="loM">Menit</label><input id="loM" inputmode="decimal" autocomplete="off" placeholder="50"></div>
+        <div><label for="loS">Detik</label><input id="loS" inputmode="decimal" autocomplete="off" placeholder="44.16"></div>
+        <div><label for="loH">Arah</label><select id="loH"><option value="E">BT (timur)</option><option value="W">BB (barat)</option></select></div>
+      </div>
+    </div>
+
+    <div class="grid" id="f-utm" hidden>
+      <div><label for="uZone">Zona</label><input id="uZone" inputmode="numeric" autocomplete="off" placeholder="48"></div>
+      <div><label for="uHemi">Belahan bumi</label><select id="uHemi"><option value="S">Selatan</option><option value="N">Utara</option></select></div>
+      <div><label for="uE">Easting (m)</label><input id="uE" inputmode="decimal" autocomplete="off" placeholder="702345.12"></div>
+      <div><label for="uN">Northing (m)</label><input id="uN" inputmode="decimal" autocomplete="off" placeholder="9313456.78"></div>
+    </div>
+
+    <div class="zone-row">
+      <label for="outZone">Zona UTM untuk hasil</label>
+      <select id="outZone">
+        <option value="auto">Otomatis</option>
+        <option>46</option><option>47</option><option>48</option><option>49</option><option>50</option>
+        <option>51</option><option>52</option><option>53</option><option>54</option>
+      </select>
+    </div>
+
+    <p class="msg" id="convMsg" role="alert"></p>
+
+    <div class="results" id="convResults" hidden>
+      <div class="out"><div><div class="k">Derajat desimal</div><div class="v" id="rDec"></div></div><button class="btn small" data-copy="rDec">Salin</button></div>
+      <div class="out"><div><div class="k">Derajat, menit, detik</div><div class="v" id="rDms"></div></div><button class="btn small" data-copy="rDms">Salin</button></div>
+      <div class="out"><div><div class="k">UTM</div><div class="v" id="rUtm"></div></div><button class="btn small" data-copy="rUtm">Salin</button></div>
+    </div>
+    <p class="hint">Angka koordinat memakai titik desimal, seperti di GPS dan perangkat lunak SIG. Kolom masukan juga menerima koma.</p>
+  </section>
+
+  <!-- LUAS -->
+  <section class="panel" id="panel-luas" role="tabpanel" aria-labelledby="tab-luas" hidden>
+    <div class="toolbar">
+      <div>
+        <label for="aMode">Format titik</label>
+        <select id="aMode">
+          <option value="utm">UTM (easting northing)</option>
+          <option value="dec">Derajat desimal (lintang bujur)</option>
+        </select>
+      </div>
+      <div id="aUtmZone">
+        <label for="aZone">Zona UTM</label>
+        <input id="aZone" inputmode="numeric" autocomplete="off" placeholder="48">
+      </div>
+      <div id="aUtmHemi">
+        <label for="aHemi">Belahan bumi</label>
+        <select id="aHemi"><option value="S">Selatan</option><option value="N">Utara</option></select>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:14px">
+      <label for="pts" id="ptsLabel">Satu titik per baris: easting northing</label>
+      <textarea id="pts" spellcheck="false" placeholder="706000 9313000&#10;706500 9313000&#10;706500 9314000&#10;706000 9314000"></textarea>
+    </div>
+    <p class="hint">Pisahkan angka dengan spasi, tab, titik koma, atau koma. Pakai titik untuk desimal, kecuali baris dipisah tab atau titik koma. Poligon ditutup otomatis, jadi titik awal tidak perlu diulang.</p>
+    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+      <button class="btn" id="aSample" type="button">Isi contoh</button>
+      <button class="btn" id="aClear" type="button">Kosongkan</button>
+    </div>
+
+    <p class="msg" id="areaMsg" role="alert"></p>
+
+    <div class="results" id="areaResults" hidden>
+      <div class="out"><div><div class="k">Luas</div><div class="v big" id="aHa"></div></div><button class="btn small" id="aCopy">Salin ringkasan</button></div>
+      <div class="out"><div><div class="k">Luas dalam meter persegi</div><div class="v" id="aM2"></div></div></div>
+      <div class="out"><div><div class="k">Luas dalam kilometer persegi</div><div class="v" id="aKm2"></div></div></div>
+      <div class="out"><div><div class="k">Keliling</div><div class="v" id="aPer"></div></div></div>
+      <div class="out"><div><div class="k">Jumlah titik</div><div class="v" id="aCount"></div></div></div>
+      <p class="hint" id="aNote"></p>
+    </div>
+  </section>
+
+  <section class="next">
+    <h2>Rencana berikutnya</h2>
+    <ul>
+      <li>Aplikasi Android untuk membuka peta PDF berkoordinat dengan posisi GPS di atasnya</li>
+      <li>Waypoint, foto bergeotag, dan ekspor ke GPX, KML, serta GeoJSON</li>
+    </ul>
+    <p class="fine">Perhitungan memakai elipsoid WGS84. DGN95 praktis sama dengan WGS84 untuk keperluan lapangan, tetapi koordinat dengan datum lain, misalnya ID74, perlu transformasi tersendiri. Luas dihitung pada bidang proyeksi UTM sehingga bisa berbeda tipis dari luas pada elipsoid. Alat ini membantu pekerjaan lapangan dan bukan pengganti pengukuran atau pemetaan resmi.</p>
+  </section>
+</div>
+
+<script>
+// ==== INTI: perhitungan (tidak menyentuh DOM) ====
+const WGS = { a: 6378137, f: 1 / 298.257223563, k0: 0.9996 };
+const _n = WGS.f / (2 - WGS.f), _n2 = _n * _n, _n3 = _n2 * _n, _n4 = _n3 * _n;
+const _A = WGS.a / (1 + _n) * (1 + _n2 / 4 + _n4 / 64);
+const ALPHA = [_n / 2 - 2 * _n2 / 3 + 5 * _n3 / 16, 13 * _n2 / 48 - 3 * _n3 / 5, 61 * _n3 / 240];
+const BETA  = [_n / 2 - 2 * _n2 / 3 + 37 * _n3 / 96, _n2 / 48 + _n3 / 15, 17 * _n3 / 480];
+const DELTA = [2 * _n - 2 * _n2 / 3 - 2 * _n3, 7 * _n2 / 3 - 8 * _n3 / 5, 56 * _n3 / 15];
+const RAD = Math.PI / 180;
+
+function zoneOf(lon) { return Math.min(60, Math.max(1, Math.floor((lon + 180) / 6) + 1)); }
+
+function toUTM(lat, lon, zone, forceSouth) {
+  zone = zone || zoneOf(lon);
+  const lam = lon * RAD - ((zone - 1) * 6 - 180 + 3) * RAD;
+  const s = Math.sin(lat * RAD);
+  const c = 2 * Math.sqrt(_n) / (1 + _n);
+  const t = Math.sinh(Math.atanh(s) - c * Math.atanh(c * s));
+  const xi = Math.atan2(t, Math.cos(lam));
+  const eta = Math.atanh(Math.sin(lam) / Math.sqrt(1 + t * t));
+  let E = eta, N = xi;
+  for (let j = 1; j <= 3; j++) {
+    E += ALPHA[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta);
+    N += ALPHA[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta);
+  }
+  const south = forceSouth === undefined ? lat < 0 : forceSouth;
+  return { zone, south, e: 500000 + WGS.k0 * _A * E, n: (south ? 1e7 : 0) + WGS.k0 * _A * N };
+}
+
+function fromUTM(zone, south, e, n) {
+  const xi = (south ? n - 1e7 : n) / (WGS.k0 * _A);
+  const eta = (e - 500000) / (WGS.k0 * _A);
+  let xp = xi, ep = eta;
+  for (let j = 1; j <= 3; j++) {
+    xp -= BETA[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta);
+    ep -= BETA[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta);
+  }
+  const chi = Math.asin(Math.sin(xp) / Math.cosh(ep));
+  let phi = chi;
+  for (let j = 1; j <= 3; j++) phi += DELTA[j - 1] * Math.sin(2 * j * chi);
+  const lam = Math.atan2(Math.sinh(ep), Math.cos(xp));
+  return { lat: phi / RAD, lon: (zone - 1) * 6 - 180 + 3 + lam / RAD };
+}
+
+function segCross(p1, p2, p3, p4) {
+  const d = (a, b, c) => (c.x - a.x) * (b.y - a.y) - (b.x - a.x) * (c.y - a.y);
+  const d1 = d(p3, p4, p1), d2 = d(p3, p4, p2), d3 = d(p1, p2, p3), d4 = d(p1, p2, p4);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
+function polygonStats(xy) {
+  const o = xy[0], n = xy.length;
+  let twice = 0, per = 0;
+  for (let i = 0; i < n; i++) {
+    const a = xy[i], b = xy[(i + 1) % n];
+    twice += (a.x - o.x) * (b.y - o.y) - (b.x - o.x) * (a.y - o.y);
+    per += Math.hypot(b.x - a.x, b.y - a.y);
+  }
+  let crossing = false;
+  if (n <= 2000) {
+    for (let i = 0; i < n && !crossing; i++) {
+      for (let j = i + 2; j < n; j++) {
+        if (i === 0 && j === n - 1) continue;
+        if (segCross(xy[i], xy[(i + 1) % n], xy[j], xy[(j + 1) % n])) { crossing = true; break; }
+      }
+    }
+  }
+  return { area: Math.abs(twice) / 2, perimeter: per, crossing };
+}
+
+function parseNum(s) {
+  s = String(s).trim().replace(',', '.');
+  if (s === '') return NaN;
+  const v = Number(s);
+  return Number.isFinite(v) ? v : NaN;
+}
+
+function splitLine(l) {
+  l = l.trim();
+  if (/[\t;]/.test(l)) return l.split(/[\t;]+/).map(s => s.trim()).filter(Boolean);
+  return l.split(/[\s,]+/).filter(Boolean);
+}
+
+function fmtDMS(abs, suffix) {
+  let d = Math.floor(abs), mFull = (abs - d) * 60, m = Math.floor(mFull);
+  let s = Math.round((mFull - m) * 60 * 100) / 100;
+  if (s >= 60) { s -= 60; m += 1; }
+  if (m >= 60) { m -= 60; d += 1; }
+  return d + '\u00B0' + String(m).padStart(2, '0') + "'" + s.toFixed(2).padStart(5, '0') + '" ' + suffix;
+}
+
+// ==== ANTARMUKA ====
+const $ = id => document.getElementById(id);
+const idNum = (x, d) => x.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* Tab */
+const tabs = [$('tab-konversi'), $('tab-luas')];
+const panels = [$('panel-konversi'), $('panel-luas')];
+function showTab(i) {
+  tabs.forEach((t, k) => {
+    t.setAttribute('aria-selected', k === i);
+    t.tabIndex = k === i ? 0 : -1;
+    panels[k].hidden = k !== i;
+  });
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => showTab(i));
+  t.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const k = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+      showTab(k); tabs[k].focus();
+    }
+  });
+});
+
+/* Salin */
+async function copyText(text, btn) {
+  const old = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = 'Tersalin';
+  } catch (e) {
+    btn.textContent = 'Gagal menyalin';
+  }
+  setTimeout(() => { btn.textContent = old; }, 1400);
+}
+document.querySelectorAll('[data-copy]').forEach(b =>
+  b.addEventListener('click', () => copyText($(b.dataset.copy).textContent, b)));
+
+/* Konversi koordinat */
+const srcMode = $('srcMode');
+function syncMode() {
+  ['dec', 'dms', 'utm'].forEach(m => { $('f-' + m).hidden = srcMode.value !== m; });
+  calcConv();
+}
+
+function readSource() {
+  const m = srcMode.value;
+  if (m === 'dec') {
+    if ($('dLat').value.trim() === '' || $('dLon').value.trim() === '') return { empty: true };
+    return { lat: parseNum($('dLat').value), lon: parseNum($('dLon').value) };
+  }
+  if (m === 'dms') {
+    if ($('laD').value.trim() === '' || $('loD').value.trim() === '') return { empty: true };
+    const part = id => ($(id).value.trim() === '' ? 0 : parseNum($(id).value));
+    const la = [parseNum($('laD').value), part('laM'), part('laS')];
+    const lo = [parseNum($('loD').value), part('loM'), part('loS')];
+    for (const v of la.concat(lo)) if (Number.isNaN(v) || v < 0) return { error: 'Derajat, menit, dan detik harus berupa angka tidak negatif. Arah diatur di pilihan LU/LS dan BT/BB.' };
+    if (la[1] >= 60 || lo[1] >= 60 || la[2] >= 60 || lo[2] >= 60) return { error: 'Menit dan detik harus kurang dari 60.' };
+    return {
+      lat: (la[0] + la[1] / 60 + la[2] / 3600) * ($('laH').value === 'S' ? -1 : 1),
+      lon: (lo[0] + lo[1] / 60 + lo[2] / 3600) * ($('loH').value === 'W' ? -1 : 1)
+    };
+  }
+  if ([$('uZone'), $('uE'), $('uN')].some(i => i.value.trim() === '')) return { empty: true };
+  const zone = parseNum($('uZone').value), e = parseNum($('uE').value), n = parseNum($('uN').value);
+  if (!Number.isInteger(zone) || zone < 1 || zone > 60) return { error: 'Zona UTM harus bilangan bulat 1 sampai 60.' };
+  if (Number.isNaN(e) || Number.isNaN(n)) return { error: 'Easting dan northing harus berupa angka.' };
+  if (e < 100000 || e > 900000) return { error: 'Easting di luar kisaran 100.000 sampai 900.000 m. Cek apakah easting dan northing tertukar.' };
+  if (n < 0 || n > 1e7) return { error: 'Northing harus antara 0 dan 10.000.000 m.' };
+  const south = $('uHemi').value === 'S';
+  const p = fromUTM(zone, south, e, n);
+  return { lat: p.lat, lon: p.lon, zone, south };
+}
+
+function calcConv() {
+  const msg = $('convMsg'), box = $('convResults');
+  msg.textContent = ''; box.hidden = true;
+  const src = readSource();
+  if (src.empty) return;
+  if (src.error) { msg.textContent = src.error; return; }
+  const { lat, lon } = src;
+  if (Number.isNaN(lat) || Number.isNaN(lon)) { msg.textContent = 'Lintang dan bujur harus berupa angka.'; return; }
+  if (lat < -80 || lat > 84) { msg.textContent = 'Lintang harus antara -80 dan 84 (batas wilayah UTM).'; return; }
+  if (lon < -180 || lon > 180) { msg.textContent = 'Bujur harus antara -180 dan 180.'; return; }
+
+  const zone = $('outZone').value === 'auto' ? (src.zone || zoneOf(lon)) : Number($('outZone').value);
+  const u = toUTM(lat, lon, zone, src.south);
+  $('rDec').textContent = lat.toFixed(6) + ', ' + lon.toFixed(6);
+  $('rDms').textContent = fmtDMS(Math.abs(lat), lat < 0 ? 'LS' : 'LU') + ', ' + fmtDMS(Math.abs(lon), lon < 0 ? 'BB' : 'BT');
+  $('rUtm').textContent = 'Zona ' + u.zone + ' ' + (u.south ? 'Selatan' : 'Utara') + ', E ' + u.e.toFixed(2) + ', N ' + u.n.toFixed(2);
+  box.hidden = false;
+}
+
+srcMode.addEventListener('change', syncMode);
+$('panel-konversi').addEventListener('input', calcConv);
+$('panel-konversi').addEventListener('change', calcConv);
+
+/* Hitung luas */
+const SAMPLE = '706000 9313000\n706500 9313000\n706500 9314000\n706000 9314000';
+let lastSummary = '';
+
+function syncAreaMode() {
+  const utm = $('aMode').value === 'utm';
+  $('aUtmZone').hidden = !utm; $('aUtmHemi').hidden = !utm;
+  $('ptsLabel').textContent = utm ? 'Satu titik per baris: easting northing' : 'Satu titik per baris: lintang bujur';
+  $('pts').placeholder = utm ? SAMPLE : '-6.2000 106.8000\n-6.2000 106.8100\n-6.2100 106.8100\n-6.2100 106.8000';
+  calcArea();
+}
+
+function calcArea() {
+  const msg = $('areaMsg'), box = $('areaResults');
+  msg.textContent = ''; box.hidden = true;
+  const utm = $('aMode').value === 'utm';
+  const raw = $('pts').value.split(/\r?\n/);
+  const pts = [];
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i].trim() === '') continue;
+    const tk = splitLine(raw[i]);
+    if (tk.length !== 2) { msg.textContent = 'Baris ' + (i + 1) + ': butuh tepat 2 angka (' + (utm ? 'easting northing' : 'lintang bujur') + ').'; return; }
+    const a = parseNum(tk[0]), b = parseNum(tk[1]);
+    if (Number.isNaN(a) || Number.isNaN(b)) { msg.textContent = 'Baris ' + (i + 1) + ': ada nilai yang bukan angka.'; return; }
+    if (!utm && (a < -80 || a > 84 || b < -180 || b > 180)) { msg.textContent = 'Baris ' + (i + 1) + ': lintang harus -80 sampai 84 dan bujur -180 sampai 180. Cek urutan lintang dan bujur.'; return; }
+    pts.push([a, b]);
+  }
+  if (pts.length === 0) return;
+  if (pts.length > 1) {
+    const f = pts[0], l = pts[pts.length - 1];
+    if (f[0] === l[0] && f[1] === l[1]) pts.pop();
+  }
+  if (pts.length < 3) { msg.textContent = 'Butuh minimal 3 titik berbeda untuk membentuk poligon.'; return; }
+
+  let xy, note;
+  if (utm) {
+    const zone = parseNum($('aZone').value);
+    if (!Number.isInteger(zone) || zone < 1 || zone > 60) { msg.textContent = 'Isi zona UTM (bilangan bulat 1 sampai 60).'; return; }
+    xy = pts.map(p => ({ x: p[0], y: p[1] }));
+    note = 'Dihitung langsung dari koordinat UTM zona ' + zone + ' ' + ($('aHemi').value === 'S' ? 'Selatan' : 'Utara') + '.';
+  } else {
+    const mLat = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+    const mLon = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+    const zone = zoneOf(mLon), south = mLat < 0;
+    xy = pts.map(p => { const u = toUTM(p[0], p[1], zone, south); return { x: u.e, y: u.n }; });
+    note = 'Titik diproyeksikan ke UTM zona ' + zone + ' ' + (south ? 'Selatan' : 'Utara') + ' lalu dihitung.';
+  }
+
+  const st = polygonStats(xy);
+  const ha = st.area / 10000;
+  $('aHa').textContent = idNum(ha, 4) + ' ha';
+  $('aM2').textContent = idNum(st.area, 2) + ' m\u00B2';
+  $('aKm2').textContent = idNum(st.area / 1e6, 6) + ' km\u00B2';
+  $('aPer').textContent = idNum(st.perimeter, 2) + ' m';
+  $('aCount').textContent = String(pts.length);
+  $('aNote').textContent = note + (st.crossing ? ' Peringatan: garis poligon saling berpotongan, jadi urutan titik mungkin salah dan luas bisa tidak sesuai.' : '');
+  lastSummary = 'Luas: ' + idNum(ha, 4) + ' ha (' + idNum(st.area, 2) + ' m\u00B2)\nKeliling: ' + idNum(st.perimeter, 2) + ' m\nJumlah titik: ' + pts.length;
+  box.hidden = false;
+}
+
+$('aMode').addEventListener('change', syncAreaMode);
+['pts', 'aZone', 'aHemi'].forEach(id => $(id).addEventListener('input', calcArea));
+$('aHemi').addEventListener('change', calcArea);
+$('aSample').addEventListener('click', () => {
+  $('aMode').value = 'utm'; $('aZone').value = '48'; $('aHemi').value = 'S';
+  $('pts').value = SAMPLE; syncAreaMode();
+});
+$('aClear').addEventListener('click', () => { $('pts').value = ''; calcArea(); $('pts').focus(); });
+$('aCopy').addEventListener('click', e => copyText(lastSummary, e.currentTarget));
+
+syncMode();
+syncAreaMode();
+</script>
+</body>
+</html>
