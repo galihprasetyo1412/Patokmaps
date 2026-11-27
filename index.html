@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Patok Maps: konverter koordinat dan hitung luas</title>
-<meta name="description" content="Ubah koordinat UTM, derajat desimal, dan DMS, serta hitung luas poligon dari titik koordinat. Dihitung di browser, tanpa unggah data.">
+<meta name="description" content="Ubah koordinat UTM, derajat desimal, dan DMS, lalu hitung luas dari titik koordinat atau berkas SHP, KML, GeoJSON, dan GPX. Dihitung di browser, tanpa unggah data.">
 <style>
 :root{
   color-scheme: light;
@@ -51,6 +51,7 @@ input,select,textarea{
   font-variant-numeric:tabular-nums; color:var(--ink); background:var(--paper);
   border:1px solid var(--line); border-radius:6px;
 }
+input[type=file]{padding:8px 10px; cursor:pointer}
 textarea{
   min-height:170px; resize:vertical; line-height:1.5;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.95rem;
@@ -66,7 +67,6 @@ textarea{
   border:1px solid var(--line); border-radius:6px; background:transparent;
   color:var(--ink); cursor:pointer;
 }
-.btn.primary{background:var(--field); border-color:var(--field); color:var(--on-field)}
 .btn.small{min-height:36px; padding:4px 10px; font-size:.875rem}
 
 .results{margin-top:20px}
@@ -80,9 +80,18 @@ textarea{
   font-size:1.08rem; font-variant-numeric:tabular-nums; word-break:break-word;
 }
 .out .v.big{font-size:1.5rem; font-weight:600}
-.toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-top:12px}
+.out .v.link{font-family:inherit; font-size:1rem}
+.out a{color:var(--field); font-weight:600; text-decoration:underline; text-underline-offset:3px}
+.toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-top:14px}
 .toolbar > div{min-width:150px; flex:1}
 .zone-row{margin-top:20px; max-width:240px}
+
+.tablewrap{max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:6px; margin-top:14px}
+table{width:100%; border-collapse:collapse; font-size:.9rem; font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px; text-align:left; border-bottom:1px solid var(--line)}
+th{position:sticky; top:0; background:var(--surface); font-weight:600; color:var(--muted)}
+td.num,th.num{text-align:right; white-space:nowrap}
+tr:last-child td{border-bottom:0}
 
 .next{margin-top:36px; padding-top:20px; border-top:1px solid var(--line)}
 .next h2{font-size:1.05rem; margin:0 0 8px}
@@ -103,7 +112,7 @@ textarea{
   </header>
 
   <h1>Ubah koordinat dan hitung luas lahan di browser.</h1>
-  <p class="lead">Konversi UTM, derajat desimal, dan DMS, lalu hitung luas poligon dari titik-titik koordinat. Semua dihitung di perangkat Anda dan tidak ada data yang dikirim ke server.</p>
+  <p class="lead">Konversi UTM, derajat desimal, dan DMS, lalu hitung luas dari titik koordinat atau berkas SHP, KML, GeoJSON, dan GPX. Semua dibaca dan dihitung di perangkat Anda, tidak ada data yang dikirim ke server.</p>
 
   <noscript><p class="msg">Halaman ini membutuhkan JavaScript untuk menghitung.</p></noscript>
 
@@ -165,48 +174,80 @@ textarea{
       <div class="out"><div><div class="k">Derajat desimal</div><div class="v" id="rDec"></div></div><button class="btn small" data-copy="rDec">Salin</button></div>
       <div class="out"><div><div class="k">Derajat, menit, detik</div><div class="v" id="rDms"></div></div><button class="btn small" data-copy="rDms">Salin</button></div>
       <div class="out"><div><div class="k">UTM</div><div class="v" id="rUtm"></div></div><button class="btn small" data-copy="rUtm">Salin</button></div>
+      <div class="out"><div><div class="k">Google Maps</div><div class="v link"><a id="gmLink" href="#" target="_blank" rel="noopener noreferrer">Buka titik ini di Google Maps</a></div></div><button class="btn small" id="gmCopy" type="button">Salin tautan</button></div>
+      <p class="hint">Menekan tautan Google Maps membuka Google di tab baru dan titik tersebut dikirim ke Google.</p>
     </div>
     <p class="hint">Angka koordinat memakai titik desimal, seperti di GPS dan perangkat lunak SIG. Kolom masukan juga menerima koma.</p>
   </section>
 
   <!-- LUAS -->
   <section class="panel" id="panel-luas" role="tabpanel" aria-labelledby="tab-luas" hidden>
-    <div class="toolbar">
-      <div>
-        <label for="aMode">Format titik</label>
-        <select id="aMode">
-          <option value="utm">UTM (easting northing)</option>
-          <option value="dec">Derajat desimal (lintang bujur)</option>
-        </select>
+    <div class="row">
+      <label for="aSource">Sumber titik</label>
+      <select id="aSource">
+        <option value="paste">Tempel titik koordinat</option>
+        <option value="file">Unggah berkas (SHP, KML, GeoJSON, GPX, ZIP, CSV)</option>
+      </select>
+    </div>
+
+    <div id="aFileBox" hidden>
+      <div style="margin-top:14px">
+        <label for="aFile">Pilih satu atau beberapa berkas</label>
+        <input type="file" id="aFile" multiple>
       </div>
-      <div id="aUtmZone">
-        <label for="aZone">Zona UTM</label>
-        <input id="aZone" inputmode="numeric" autocomplete="off" placeholder="48">
+      <p class="hint">Untuk shapefile, pilih sekaligus berkas .shp, .dbf, dan .prj, atau cukup satu berkas .zip yang berisi ketiganya. KML, KMZ, GeoJSON, dan GPX juga didukung. Berkas CSV atau TXT akan dimasukkan ke kotak titik. Berkas hanya dibaca di perangkat Anda dan tidak diunggah.</p>
+      <p class="hint">Shapefile tanpa .prj dianggap berkoordinat derajat bila nilainya dalam kisaran derajat, atau dalam meter bila tidak. Jejak GPX dianggap poligon tertutup.</p>
+    </div>
+
+    <div id="aPasteBox">
+      <div class="toolbar">
+        <div>
+          <label for="aMode">Format titik</label>
+          <select id="aMode">
+            <option value="utm">UTM (easting northing)</option>
+            <option value="dec">Derajat desimal (lintang bujur)</option>
+          </select>
+        </div>
+        <div id="aUtmZone">
+          <label for="aZone">Zona UTM</label>
+          <input id="aZone" inputmode="numeric" autocomplete="off" placeholder="48">
+        </div>
+        <div id="aUtmHemi">
+          <label for="aHemi">Belahan bumi</label>
+          <select id="aHemi"><option value="S">Selatan</option><option value="N">Utara</option></select>
+        </div>
       </div>
-      <div id="aUtmHemi">
-        <label for="aHemi">Belahan bumi</label>
-        <select id="aHemi"><option value="S">Selatan</option><option value="N">Utara</option></select>
+
+      <div class="row" style="margin-top:14px">
+        <label for="pts" id="ptsLabel">Satu titik per baris: easting northing</label>
+        <textarea id="pts" spellcheck="false" placeholder="706000 9313000&#10;706500 9313000&#10;706500 9314000&#10;706000 9314000"></textarea>
+      </div>
+      <p class="hint">Pisahkan angka dengan spasi, tab, titik koma, atau koma. Pakai titik untuk desimal, kecuali baris dipisah tab atau titik koma. Poligon ditutup otomatis, jadi titik awal tidak perlu diulang. Baris judul di awal diabaikan.</p>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+        <button class="btn" id="aSample" type="button">Isi contoh</button>
+        <button class="btn" id="aClear" type="button">Kosongkan</button>
       </div>
     </div>
 
-    <div class="row" style="margin-top:14px">
-      <label for="pts" id="ptsLabel">Satu titik per baris: easting northing</label>
-      <textarea id="pts" spellcheck="false" placeholder="706000 9313000&#10;706500 9313000&#10;706500 9314000&#10;706000 9314000"></textarea>
-    </div>
-    <p class="hint">Pisahkan angka dengan spasi, tab, titik koma, atau koma. Pakai titik untuk desimal, kecuali baris dipisah tab atau titik koma. Poligon ditutup otomatis, jadi titik awal tidak perlu diulang.</p>
-    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
-      <button class="btn" id="aSample" type="button">Isi contoh</button>
-      <button class="btn" id="aClear" type="button">Kosongkan</button>
-    </div>
-
+    <p class="hint" id="areaStatus" role="status"></p>
     <p class="msg" id="areaMsg" role="alert"></p>
 
     <div class="results" id="areaResults" hidden>
-      <div class="out"><div><div class="k">Luas</div><div class="v big" id="aHa"></div></div><button class="btn small" id="aCopy">Salin ringkasan</button></div>
+      <div class="out"><div><div class="k" id="aTotalLabel">Luas</div><div class="v big" id="aHa"></div></div><button class="btn small" id="aCopy" type="button">Salin ringkasan</button></div>
       <div class="out"><div><div class="k">Luas dalam meter persegi</div><div class="v" id="aM2"></div></div></div>
       <div class="out"><div><div class="k">Luas dalam kilometer persegi</div><div class="v" id="aKm2"></div></div></div>
       <div class="out"><div><div class="k">Keliling</div><div class="v" id="aPer"></div></div></div>
-      <div class="out"><div><div class="k">Jumlah titik</div><div class="v" id="aCount"></div></div></div>
+      <div class="out"><div><div class="k" id="aCountLabel">Jumlah titik</div><div class="v" id="aCount"></div></div></div>
+
+      <div id="aTableBox" hidden>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>No</th><th>Nama</th><th class="num">Luas (ha)</th></tr></thead>
+            <tbody id="aRows"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px"><button class="btn small" id="aDl" type="button">Unduh CSV</button></div>
+      </div>
       <p class="hint" id="aNote"></p>
     </div>
   </section>
@@ -217,12 +258,12 @@ textarea{
       <li>Aplikasi Android untuk membuka peta PDF berkoordinat dengan posisi GPS di atasnya</li>
       <li>Waypoint, foto bergeotag, dan ekspor ke GPX, KML, serta GeoJSON</li>
     </ul>
-    <p class="fine">Perhitungan memakai elipsoid WGS84. DGN95 praktis sama dengan WGS84 untuk keperluan lapangan, tetapi koordinat dengan datum lain, misalnya ID74, perlu transformasi tersendiri. Luas dihitung pada bidang proyeksi UTM sehingga bisa berbeda tipis dari luas pada elipsoid. Alat ini membantu pekerjaan lapangan dan bukan pengganti pengukuran atau pemetaan resmi.</p>
+    <p class="fine">Perhitungan memakai elipsoid WGS84. DGN95 praktis sama dengan WGS84 untuk keperluan lapangan, tetapi koordinat dengan datum lain, misalnya ID74, perlu transformasi tersendiri dan tidak dilakukan di sini. Luas dihitung pada bidang proyeksi sehingga bisa berbeda tipis dari luas pada elipsoid, dan ketelitiannya menurun untuk area yang sangat luas atau melintasi beberapa zona UTM. Alat ini membantu pekerjaan lapangan dan bukan pengganti pengukuran atau pemetaan resmi.</p>
   </section>
 </div>
 
 <script>
-// ==== INTI: perhitungan (tidak menyentuh DOM) ====
+// ==== INTI: perhitungan dan pembaca berkas (tidak menyentuh DOM) ====
 const WGS = { a: 6378137, f: 1 / 298.257223563, k0: 0.9996 };
 const _n = WGS.f / (2 - WGS.f), _n2 = _n * _n, _n3 = _n2 * _n, _n4 = _n3 * _n;
 const _A = WGS.a / (1 + _n) * (1 + _n2 / 4 + _n4 / 64);
@@ -312,6 +353,247 @@ function fmtDMS(abs, suffix) {
   return d + '\u00B0' + String(m).padStart(2, '0') + "'" + s.toFixed(2).padStart(5, '0') + '" ' + suffix;
 }
 
+/* --- Geometri cincin (ring) --- */
+function ringArea(pts) {           // luas bertanda pada bidang; positif jika berlawanan arah jarum jam
+  const o = pts[0]; let s = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    s += (a[0] - o[0]) * (b[1] - o[1]) - (b[0] - o[0]) * (a[1] - o[1]);
+  }
+  return s / 2;
+}
+function ringLen(pts) {
+  let L = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    L += Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  return L;
+}
+
+/* --- ZIP minimal (tanpa pustaka) --- */
+async function inflateRaw(u8) {
+  const out = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+function listZip(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let e = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  }
+  if (e < 0) throw new Error('Berkas ZIP tidak valid.');
+  const count = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const out = [];
+  for (let k = 0; k < count; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+    const lo = dv.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nl));
+    out.push({
+      name,
+      get: async () => {
+        const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true);
+        const raw = u8.subarray(start, start + csize);
+        if (method === 0) return raw.slice().buffer;
+        if (method === 8) return (await inflateRaw(raw)).buffer;
+        throw new Error('Metode kompresi ZIP tidak didukung.');
+      }
+    });
+    p += 46 + nl + el + cl;
+  }
+  return out.filter(x => !x.name.endsWith('/'));
+}
+
+/* --- Shapefile (.shp, .dbf, .prj) --- */
+function parseSHP(buf) {
+  const dv = new DataView(buf);
+  if (dv.byteLength < 100 || dv.getInt32(0, false) !== 9994) throw new Error('Berkas .shp tidak valid.');
+  const feats = []; let off = 100, rec = 0, skipped = 0;
+  while (off + 12 <= dv.byteLength) {
+    const len = dv.getInt32(off + 4, false) * 2, start = off + 8;
+    const st = dv.getInt32(start, true);
+    if (st === 5 || st === 15 || st === 25) {
+      const nParts = dv.getInt32(start + 36, true), nPts = dv.getInt32(start + 40, true);
+      const partsOff = start + 44, ptsOff = partsOff + 4 * nParts;
+      const parts = [];
+      for (let i = 0; i < nParts; i++) parts.push(dv.getInt32(partsOff + 4 * i, true));
+      const rings = [];
+      for (let k = 0; k < nParts; k++) {
+        const s = parts[k], e = k + 1 < nParts ? parts[k + 1] : nPts, pts = [];
+        for (let j = s; j < e; j++) pts.push([dv.getFloat64(ptsOff + 16 * j, true), dv.getFloat64(ptsOff + 16 * j + 8, true)]);
+        rings.push({ pts, role: null });
+      }
+      feats.push({ rec, rings });
+    } else if (st !== 0) skipped++;
+    rec++; off = start + len;
+  }
+  return { feats, skipped };
+}
+
+function parseDBF(buf) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  const nRec = dv.getUint32(4, true), hdrLen = dv.getUint16(8, true), recLen = dv.getUint16(10, true);
+  const fields = [];
+  for (let o = 32; o < hdrLen - 1 && u8[o] !== 0x0D; o += 32) {
+    let name = ''; for (let i = 0; i < 11 && u8[o + i]; i++) name += String.fromCharCode(u8[o + i]);
+    fields.push({ name, len: u8[o + 16] });
+  }
+  const dec = new TextDecoder('utf-8'), rows = [];
+  for (let r = 0; r < nRec; r++) {
+    let pos = hdrLen + r * recLen; const row = {};
+    if (pos + recLen > u8.length) break;
+    pos += 1;
+    for (const f of fields) { row[f.name] = dec.decode(u8.subarray(pos, pos + f.len)).trim(); pos += f.len; }
+    rows.push(row);
+  }
+  return rows;
+}
+
+function pickLabel(row) {
+  if (!row) return '';
+  const keys = Object.keys(row);
+  for (const p of ['nama', 'namobj', 'nama_obj', 'name', 'nm', 'label', 'kawasan', 'fungsi', 'id', 'objectid']) {
+    const k = keys.find(x => x.toLowerCase() === p);
+    if (k && row[k]) return row[k];
+  }
+  const any = keys.find(k => row[k]);
+  return any ? row[any] : '';
+}
+
+function parsePrj(txt) {
+  const t = (txt || '').trim();
+  if (!t) return null;
+  const isProj = /PROJCS|PROJCRS/i.test(t), isGeo = /GEOGCS|GEOGCRS/i.test(t);
+  if (isGeo && !isProj) return { type: 'geo' };
+  if (!isProj) return null;
+  const nm = t.match(/PROJCS\["([^"]+)"|PROJCRS\["([^"]+)"/i);
+  const name = nm ? (nm[1] || nm[2]) : '';
+  if (!/Transverse[_ ]Mercator|UTM/i.test(t)) return { type: 'unsupported', name };
+  const units = [...t.matchAll(/UNIT\["([^"]+)",\s*([\d.]+)/gi)];
+  const factor = units.length ? parseFloat(units[units.length - 1][2]) : 1;
+  return { type: 'proj', factor: Number.isFinite(factor) && factor > 0 ? factor : 1, name };
+}
+
+/* --- KML, GeoJSON, GPX (tanpa DOM agar bisa diuji) --- */
+function xmlText(s) {
+  return s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').trim();
+}
+function kmlCoords(s) {
+  const pts = [];
+  for (const tok of s.replace(/,\s+/g, ',').trim().split(/\s+/)) {
+    const p = tok.split(','), x = parseFloat(p[0]), y = parseFloat(p[1]);
+    if (Number.isFinite(x) && Number.isFinite(y)) pts.push([x, y]);
+  }
+  return pts;
+}
+function parseKML(text) {
+  const feats = [];
+  const blocks = text.match(/<(?:\w+:)?Placemark\b[\s\S]*?<\/(?:\w+:)?Placemark>/gi) || [text];
+  for (const b of blocks) {
+    const polys = b.match(/<(?:\w+:)?Polygon\b[\s\S]*?<\/(?:\w+:)?Polygon>/gi) || [];
+    if (!polys.length) continue;
+    const nm = b.match(/<(?:\w+:)?name\b[^>]*>([\s\S]*?)<\/(?:\w+:)?name>/i);
+    const rings = [];
+    for (const p of polys) {
+      const outer = p.match(/<(?:\w+:)?outerBoundaryIs\b[\s\S]*?<(?:\w+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:\w+:)?coordinates>/i);
+      if (outer) rings.push({ pts: kmlCoords(outer[1]), role: 'outer' });
+      const inners = p.match(/<(?:\w+:)?innerBoundaryIs\b[\s\S]*?<\/(?:\w+:)?innerBoundaryIs>/gi) || [];
+      for (const inn of inners) {
+        const c = inn.match(/<(?:\w+:)?coordinates\b[^>]*>([\s\S]*?)<\/(?:\w+:)?coordinates>/i);
+        if (c) rings.push({ pts: kmlCoords(c[1]), role: 'hole' });
+      }
+    }
+    if (rings.length) feats.push({ name: nm ? xmlText(nm[1]) : '', rings });
+  }
+  return feats;
+}
+function parseGeoJSON(text) {
+  const j = JSON.parse(text), feats = [];
+  const nameOf = p => {
+    if (!p) return '';
+    const k = Object.keys(p).find(k => /^(name|nama|namobj|nama_obj|label|id|objectid)$/i.test(k) && p[k] !== null && p[k] !== '');
+    return k ? String(p[k]) : '';
+  };
+  const toRing = (r, i) => ({ pts: r.map(c => [c[0], c[1]]), role: i === 0 ? 'outer' : 'hole' });
+  const add = (g, name) => {
+    if (!g) return;
+    if (g.type === 'Polygon') feats.push({ name, rings: g.coordinates.map(toRing) });
+    else if (g.type === 'MultiPolygon') feats.push({ name, rings: g.coordinates.flatMap(poly => poly.map(toRing)) });
+    else if (g.type === 'GeometryCollection') g.geometries.forEach(x => add(x, name));
+  };
+  if (j.type === 'FeatureCollection') j.features.forEach(f => add(f.geometry, nameOf(f.properties)));
+  else if (j.type === 'Feature') add(j.geometry, nameOf(j.properties));
+  else add(j, '');
+  return feats;
+}
+function parseGPX(text) {
+  const feats = [], re = /<(trk|rte)\b[\s\S]*?<\/\1>/gi;
+  let m;
+  while ((m = re.exec(text))) {
+    const b = m[0], nm = b.match(/<name\b[^>]*>([\s\S]*?)<\/name>/i), pts = [];
+    const pr = /<(?:trkpt|rtept)\b([^>]*)>/gi; let q;
+    while ((q = pr.exec(b))) {
+      const la = q[1].match(/\blat\s*=\s*["']([^"']+)["']/i), lo = q[1].match(/\blon\s*=\s*["']([^"']+)["']/i);
+      if (la && lo) pts.push([parseFloat(lo[1]), parseFloat(la[1])]);
+    }
+    if (pts.length >= 3) feats.push({ name: nm ? xmlText(nm[1]) : '', rings: [{ pts, role: 'outer' }] });
+  }
+  return feats;
+}
+
+function looksGeo(feats) {
+  let n = 0;
+  for (const f of feats) for (const r of f.rings) for (const p of r.pts) {
+    if (Math.abs(p[0]) > 180 || Math.abs(p[1]) > 90) return false;
+    if (++n > 5000) return true;
+  }
+  return true;
+}
+
+/* crs: {type:'geo'} atau {type:'proj', factor, name} */
+function computeFeatures(feats, crs) {
+  let proj, note, span = 0;
+  if (crs.type === 'geo') {
+    let sx = 0, sy = 0, n = 0, minLon = Infinity, maxLon = -Infinity;
+    for (const f of feats) for (const r of f.rings) for (const p of r.pts) {
+      if (!(p[1] >= -80 && p[1] <= 84 && p[0] >= -180 && p[0] <= 180))
+        throw new Error('Ada koordinat di luar kisaran derajat (lintang -80 sampai 84, bujur -180 sampai 180). Cek sistem koordinat berkas.');
+      sx += p[0]; sy += p[1]; n++;
+      if (p[0] < minLon) minLon = p[0];
+      if (p[0] > maxLon) maxLon = p[0];
+    }
+    if (!n) throw new Error('Tidak ada titik koordinat di berkas.');
+    const zone = zoneOf(sx / n), south = sy / n < 0;
+    proj = (x, y) => { const u = toUTM(y, x, zone, south); return [u.e, u.n]; };
+    note = 'Koordinat derajat diproyeksikan ke UTM zona ' + zone + ' ' + (south ? 'Selatan' : 'Utara') + ' lalu dihitung.';
+    span = maxLon - minLon;
+  } else {
+    const k = crs.factor || 1;
+    proj = (x, y) => [x * k, y * k];
+    note = 'Dihitung pada bidang proyeksi berkas' + (crs.name ? ' (' + crs.name + ')' : '') + '.';
+  }
+  let totalArea = 0, totalPer = 0;
+  const rows = feats.map((f, i) => {
+    let a = 0, per = 0;
+    for (const r of f.rings) {
+      if (r.pts.length < 3) continue;
+      const q = r.pts.map(p => proj(p[0], p[1]));
+      const s = ringArea(q);
+      per += ringLen(q);
+      const outer = r.role ? r.role === 'outer' : s < 0;   // shapefile: searah jarum jam = luar
+      a += outer ? Math.abs(s) : -Math.abs(s);
+    }
+    a = Math.abs(a);
+    totalArea += a; totalPer += per;
+    return { name: f.name || ('Fitur ' + (i + 1)), area: a, perimeter: per };
+  });
+  return { rows, totalArea, totalPer, note, wide: span > 6 };
+}
+
 // ==== ANTARMUKA ====
 const $ = id => document.getElementById(id);
 const idNum = (x, d) => x.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -339,12 +621,8 @@ tabs.forEach((t, i) => {
 /* Salin */
 async function copyText(text, btn) {
   const old = btn.textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-    btn.textContent = 'Tersalin';
-  } catch (e) {
-    btn.textContent = 'Gagal menyalin';
-  }
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Tersalin'; }
+  catch (e) { btn.textContent = 'Gagal menyalin'; }
   setTimeout(() => { btn.textContent = old; }, 1400);
 }
 document.querySelectorAll('[data-copy]').forEach(b =>
@@ -402,16 +680,63 @@ function calcConv() {
   $('rDec').textContent = lat.toFixed(6) + ', ' + lon.toFixed(6);
   $('rDms').textContent = fmtDMS(Math.abs(lat), lat < 0 ? 'LS' : 'LU') + ', ' + fmtDMS(Math.abs(lon), lon < 0 ? 'BB' : 'BT');
   $('rUtm').textContent = 'Zona ' + u.zone + ' ' + (u.south ? 'Selatan' : 'Utara') + ', E ' + u.e.toFixed(2) + ', N ' + u.n.toFixed(2);
+  $('gmLink').href = 'https://www.google.com/maps/search/?api=1&query=' + lat.toFixed(6) + ',' + lon.toFixed(6);
   box.hidden = false;
 }
 
 srcMode.addEventListener('change', syncMode);
 $('panel-konversi').addEventListener('input', calcConv);
 $('panel-konversi').addEventListener('change', calcConv);
+$('gmCopy').addEventListener('click', e => copyText($('gmLink').href, e.currentTarget));
 
 /* Hitung luas */
 const SAMPLE = '706000 9313000\n706500 9313000\n706500 9314000\n706000 9314000';
-let lastSummary = '';
+let lastSummary = '', lastRows = null, fileView = null;
+
+function setAreaMsg(text, status) {
+  $('areaMsg').textContent = text || '';
+  $('areaStatus').textContent = status || '';
+}
+
+function renderTotals(o) {
+  $('aTotalLabel').textContent = o.label;
+  $('aHa').textContent = idNum(o.area / 10000, 4) + ' ha';
+  $('aM2').textContent = idNum(o.area, 2) + ' m\u00B2';
+  $('aKm2').textContent = idNum(o.area / 1e6, 6) + ' km\u00B2';
+  $('aPer').textContent = idNum(o.per, 2) + ' m';
+  $('aCountLabel').textContent = o.countLabel;
+  $('aCount').textContent = String(o.count);
+  $('aNote').textContent = o.note;
+  lastSummary = o.label + ': ' + idNum(o.area / 10000, 4) + ' ha (' + idNum(o.area, 2) + ' m\u00B2)\nKeliling: ' + idNum(o.per, 2) + ' m\n' + o.countLabel + ': ' + o.count;
+  $('areaResults').hidden = false;
+}
+
+function renderFileView(v) {
+  setAreaMsg('', v.status);
+  lastRows = v.rows;
+  renderTotals({
+    label: v.rows.length > 1 ? 'Luas total' : 'Luas', area: v.totalArea, per: v.totalPer,
+    countLabel: 'Jumlah fitur', count: v.rows.length, note: v.note
+  });
+  const tb = $('aRows'); tb.textContent = '';
+  const MAX = 500;
+  v.rows.slice(0, MAX).forEach((r, i) => {
+    const tr = document.createElement('tr');
+    const c1 = document.createElement('td'); c1.textContent = String(i + 1);
+    const c2 = document.createElement('td'); c2.textContent = r.name;
+    const c3 = document.createElement('td'); c3.className = 'num'; c3.textContent = idNum(r.area / 10000, 4);
+    tr.append(c1, c2, c3); tb.appendChild(tr);
+  });
+  $('aTableBox').hidden = false;
+}
+
+function syncSource() {
+  const file = $('aSource').value === 'file';
+  $('aFileBox').hidden = !file; $('aPasteBox').hidden = file;
+  $('areaResults').hidden = true; $('aTableBox').hidden = true;
+  setAreaMsg('', '');
+  if (file) { if (fileView) renderFileView(fileView); } else calcArea();
+}
 
 function syncAreaMode() {
   const utm = $('aMode').value === 'utm';
@@ -422,18 +747,21 @@ function syncAreaMode() {
 }
 
 function calcArea() {
-  const msg = $('areaMsg'), box = $('areaResults');
-  msg.textContent = ''; box.hidden = true;
+  if ($('aSource').value !== 'paste') return;
+  setAreaMsg('', '');
+  $('areaResults').hidden = true; $('aTableBox').hidden = true;
   const utm = $('aMode').value === 'utm';
   const raw = $('pts').value.split(/\r?\n/);
   const pts = [];
+  let first = true;
   for (let i = 0; i < raw.length; i++) {
     if (raw[i].trim() === '') continue;
     const tk = splitLine(raw[i]);
-    if (tk.length !== 2) { msg.textContent = 'Baris ' + (i + 1) + ': butuh tepat 2 angka (' + (utm ? 'easting northing' : 'lintang bujur') + ').'; return; }
+    if (first) { first = false; if (tk.length >= 2 && tk.every(t => Number.isNaN(parseNum(t)))) continue; }
+    if (tk.length !== 2) { setAreaMsg('Baris ' + (i + 1) + ': butuh tepat 2 angka (' + (utm ? 'easting northing' : 'lintang bujur') + ').'); return; }
     const a = parseNum(tk[0]), b = parseNum(tk[1]);
-    if (Number.isNaN(a) || Number.isNaN(b)) { msg.textContent = 'Baris ' + (i + 1) + ': ada nilai yang bukan angka.'; return; }
-    if (!utm && (a < -80 || a > 84 || b < -180 || b > 180)) { msg.textContent = 'Baris ' + (i + 1) + ': lintang harus -80 sampai 84 dan bujur -180 sampai 180. Cek urutan lintang dan bujur.'; return; }
+    if (Number.isNaN(a) || Number.isNaN(b)) { setAreaMsg('Baris ' + (i + 1) + ': ada nilai yang bukan angka.'); return; }
+    if (!utm && (a < -80 || a > 84 || b < -180 || b > 180)) { setAreaMsg('Baris ' + (i + 1) + ': lintang harus -80 sampai 84 dan bujur -180 sampai 180. Cek urutan lintang dan bujur.'); return; }
     pts.push([a, b]);
   }
   if (pts.length === 0) return;
@@ -441,12 +769,12 @@ function calcArea() {
     const f = pts[0], l = pts[pts.length - 1];
     if (f[0] === l[0] && f[1] === l[1]) pts.pop();
   }
-  if (pts.length < 3) { msg.textContent = 'Butuh minimal 3 titik berbeda untuk membentuk poligon.'; return; }
+  if (pts.length < 3) { setAreaMsg('Butuh minimal 3 titik berbeda untuk membentuk poligon.'); return; }
 
   let xy, note;
   if (utm) {
     const zone = parseNum($('aZone').value);
-    if (!Number.isInteger(zone) || zone < 1 || zone > 60) { msg.textContent = 'Isi zona UTM (bilangan bulat 1 sampai 60).'; return; }
+    if (!Number.isInteger(zone) || zone < 1 || zone > 60) { setAreaMsg('Isi zona UTM (bilangan bulat 1 sampai 60).'); return; }
     xy = pts.map(p => ({ x: p[0], y: p[1] }));
     note = 'Dihitung langsung dari koordinat UTM zona ' + zone + ' ' + ($('aHemi').value === 'S' ? 'Selatan' : 'Utara') + '.';
   } else {
@@ -456,19 +784,118 @@ function calcArea() {
     xy = pts.map(p => { const u = toUTM(p[0], p[1], zone, south); return { x: u.e, y: u.n }; });
     note = 'Titik diproyeksikan ke UTM zona ' + zone + ' ' + (south ? 'Selatan' : 'Utara') + ' lalu dihitung.';
   }
-
   const st = polygonStats(xy);
-  const ha = st.area / 10000;
-  $('aHa').textContent = idNum(ha, 4) + ' ha';
-  $('aM2').textContent = idNum(st.area, 2) + ' m\u00B2';
-  $('aKm2').textContent = idNum(st.area / 1e6, 6) + ' km\u00B2';
-  $('aPer').textContent = idNum(st.perimeter, 2) + ' m';
-  $('aCount').textContent = String(pts.length);
-  $('aNote').textContent = note + (st.crossing ? ' Peringatan: garis poligon saling berpotongan, jadi urutan titik mungkin salah dan luas bisa tidak sesuai.' : '');
-  lastSummary = 'Luas: ' + idNum(ha, 4) + ' ha (' + idNum(st.area, 2) + ' m\u00B2)\nKeliling: ' + idNum(st.perimeter, 2) + ' m\nJumlah titik: ' + pts.length;
-  box.hidden = false;
+  lastRows = null;
+  renderTotals({
+    label: 'Luas', area: st.area, per: st.perimeter, countLabel: 'Jumlah titik', count: pts.length,
+    note: note + (st.crossing ? ' Peringatan: garis poligon saling berpotongan, jadi urutan titik mungkin salah dan luas bisa tidak sesuai.' : '')
+  });
 }
 
+/* Unggah berkas */
+const extOf = n => (n.toLowerCase().match(/\.([a-z0-9]+)$/) || [])[1] || '';
+
+async function handleFiles(list) {
+  const files = Array.from(list);
+  if (!files.length) return;
+  fileView = null; $('areaResults').hidden = true;
+  setAreaMsg('', 'Membaca berkas...');
+  try {
+    const entries = [];
+    for (const f of files) {
+      if (/\.(zip|kmz)$/i.test(f.name)) {
+        listZip(await f.arrayBuffer()).forEach(e => entries.push({ name: e.name.split('/').pop(), get: e.get }));
+      } else entries.push({ name: f.name, get: () => f.arrayBuffer() });
+    }
+    const by = x => entries.filter(e => extOf(e.name) === x);
+    const dec = async e => new TextDecoder().decode(await e.get());
+    const notes = [];
+    let feats, crs, label;
+
+    const shp = by('shp')[0];
+    if (shp) {
+      label = shp.name;
+      const base = shp.name.replace(/\.shp$/i, '').toLowerCase();
+      const mate = x => by(x).find(e => e.name.toLowerCase().startsWith(base + '.')) || by(x)[0];
+      const parsed = parseSHP(await shp.get());
+      feats = parsed.feats;
+      if (!feats.length) throw new Error(parsed.skipped ? 'Shapefile ini berisi garis atau titik, bukan poligon.' : 'Tidak ada poligon di shapefile.');
+      if (parsed.skipped) notes.push(parsed.skipped + ' objek non-poligon dilewati.');
+      if (by('shp').length > 1) notes.push('ZIP berisi ' + by('shp').length + ' shapefile, yang dibaca hanya ' + shp.name + '.');
+      const dbf = mate('dbf');
+      if (dbf) { try { const rows = parseDBF(await dbf.get()); feats.forEach(f => { f.name = pickLabel(rows[f.rec]); }); } catch (e) { /* nama opsional */ } }
+      const prj = mate('prj');
+      crs = prj ? parsePrj(await dec(prj)) : null;
+      if (crs && crs.type === 'unsupported') throw new Error('Proyeksi berkas (' + crs.name + ') belum didukung. Ekspor ulang ke WGS84 (EPSG:4326) atau UTM.');
+      if (!crs) {
+        const geo = looksGeo(feats);
+        crs = geo ? { type: 'geo' } : { type: 'proj', factor: 1 };
+        notes.push(prj ? 'Informasi proyeksi .prj tidak terbaca. ' : 'Tidak ada .prj. ');
+        notes[notes.length - 1] += geo ? 'Koordinat dianggap derajat (WGS84).' : 'Koordinat dianggap dalam meter pada bidang proyeksi (misalnya UTM).';
+      }
+    } else if (by('kml')[0]) {
+      label = by('kml')[0].name; crs = { type: 'geo' };
+      feats = parseKML(await dec(by('kml')[0]));
+    } else if (by('geojson')[0] || by('json')[0]) {
+      const e = by('geojson')[0] || by('json')[0];
+      label = e.name; crs = { type: 'geo' };
+      feats = parseGeoJSON(await dec(e));
+      notes.push('GeoJSON dianggap berkoordinat WGS84 (bujur, lintang).');
+    } else if (by('gpx')[0]) {
+      label = by('gpx')[0].name; crs = { type: 'geo' };
+      feats = parseGPX(await dec(by('gpx')[0]));
+      notes.push('Jejak atau rute GPX dianggap poligon tertutup.');
+    } else if (by('csv')[0] || by('txt')[0]) {
+      const e = by('csv')[0] || by('txt')[0];
+      const text = await dec(e);
+      const nums = [];
+      for (const line of text.split(/\r?\n/)) {
+        const tk = splitLine(line);
+        if (tk.length === 2) { const a = parseNum(tk[0]), b = parseNum(tk[1]); if (!Number.isNaN(a) && !Number.isNaN(b)) nums.push([a, b]); }
+      }
+      const degrees = nums.length > 0 && nums.every(p => Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180);
+      $('aMode').value = degrees ? 'dec' : 'utm';
+      $('pts').value = text.trim();
+      $('aSource').value = 'paste';
+      syncSource(); syncAreaMode();
+      setAreaMsg('', 'Berkas ' + e.name + ' dimasukkan ke kotak titik. Periksa format dan urutan kolomnya.');
+      return;
+    } else {
+      throw new Error('Format berkas belum dikenali. Gunakan SHP (+DBF, PRJ), ZIP, KML, KMZ, GeoJSON, GPX, atau CSV.');
+    }
+
+    feats = feats.filter(f => f.rings.some(r => r.pts.length >= 3));
+    if (!feats.length) throw new Error('Tidak ada poligon yang bisa dihitung di berkas ini.');
+    const res = computeFeatures(feats, crs);
+    if (res.wide) notes.push('Cakupan berkas lebih dari satu zona UTM, jadi ketelitian luas menurun.');
+    if (res.rows.length > 1) notes.push('Luas total adalah penjumlahan semua fitur, fitur yang tumpang tindih terhitung ganda.');
+    if (res.rows.length > 500) notes.push('Tabel menampilkan 500 fitur pertama, berkas CSV memuat semuanya.');
+    fileView = {
+      rows: res.rows, totalArea: res.totalArea, totalPer: res.totalPer,
+      note: [res.note].concat(notes).join(' '),
+      status: 'Berkas dibaca: ' + label + ' (' + res.rows.length + ' fitur).'
+    };
+    renderFileView(fileView);
+  } catch (err) {
+    setAreaMsg(err.message || 'Gagal membaca berkas.', '');
+  }
+}
+
+function downloadCSV() {
+  if (!lastRows) return;
+  const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+  const lines = ['No,Nama,Luas_ha,Luas_m2,Keliling_m'];
+  lastRows.forEach((r, i) => lines.push([i + 1, q(r.name), (r.area / 10000).toFixed(4), r.area.toFixed(2), r.perimeter.toFixed(2)].join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'patok-maps-luas.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+$('aSource').addEventListener('change', syncSource);
+$('aFile').addEventListener('change', e => { const l = Array.from(e.target.files); e.target.value = ''; handleFiles(l); });
+$('aDl').addEventListener('click', downloadCSV);
 $('aMode').addEventListener('change', syncAreaMode);
 ['pts', 'aZone', 'aHemi'].forEach(id => $(id).addEventListener('input', calcArea));
 $('aHemi').addEventListener('change', calcArea);
