@@ -1,0 +1,752 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://patokmaps.web.id/schema/patok-project-1.0.0.json",
+  "title": "Patok Maps: manifes proyek (project.json)",
+  "description": "Manifes berkas proyek .patok versi 1.0.0. Pembaca harus memaafkan properti yang tidak dikenal; penulis harus mengikuti skema ini.",
+  "type": "object",
+  "required": [
+    "format",
+    "schemaVersion",
+    "id",
+    "name",
+    "createdAt",
+    "updatedAt",
+    "layers"
+  ],
+  "properties": {
+    "format": {
+      "const": "patok-project"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000
+    },
+    "createdAt": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Naik satu setiap penyimpanan. Dipakai untuk mendeteksi versi terbaru saat pertukaran."
+    },
+    "app": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "platform": {
+          "enum": [
+            "web",
+            "android",
+            "desktop",
+            "lainnya"
+          ]
+        },
+        "deviceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{6,64}$",
+          "description": "Pengenal acak perangkat, bukan data pribadi."
+        }
+      },
+      "additionalProperties": false
+    },
+    "settings": {
+      "$ref": "#/$defs/settings"
+    },
+    "mapView": {
+      "$ref": "#/$defs/mapView"
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layer"
+      },
+      "maxItems": 500
+    },
+    "customServices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/customService"
+      },
+      "maxItems": 100
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/measurement"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/note"
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/media"
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/historyEntry"
+      },
+      "maxItems": 500
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "size",
+          "sha256"
+        ],
+        "properties": {
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "description": "Daftar isi berkas di dalam kontainer beserta sidik SHA-256, untuk memeriksa keutuhan."
+    }
+  },
+  "patternProperties": {
+    "^x-": {
+      "description": "Ekstensi pihak ketiga. Harus dipertahankan oleh pembaca saat menyimpan ulang."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{6,64}$",
+      "description": "Pengenal stabil. UUID v4 dianjurkan."
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "Waktu ISO 8601 dalam UTC."
+    },
+    "lonlat": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 3,
+      "description": "[bujur, lintang] atau [bujur, lintang, tinggi], WGS 84, derajat desimal."
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "areaUnit": {
+          "enum": [
+            "m2",
+            "ha",
+            "km2"
+          ]
+        },
+        "distanceUnit": {
+          "enum": [
+            "m",
+            "km"
+          ]
+        },
+        "coordinateFormat": {
+          "enum": [
+            "decimal",
+            "dms",
+            "utm"
+          ]
+        },
+        "defaultUtmZone": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 60
+        },
+        "id74Method": {
+          "enum": [
+            "7p",
+            "3p"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "mapView": {
+      "type": "object",
+      "required": [
+        "center",
+        "zoom"
+      ],
+      "properties": {
+        "center": {
+          "$ref": "#/$defs/lonlat"
+        },
+        "zoom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24
+        },
+        "bearing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "basemap": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "overlays": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "style": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fillOpacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pointRadius": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "labelField": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "crsRef": {
+      "type": "object",
+      "required": [
+        "datum"
+      ],
+      "properties": {
+        "epsg": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "datum": {
+          "enum": [
+            "wgs84",
+            "id74",
+            "lainnya"
+          ]
+        },
+        "wkt": {
+          "type": "string",
+          "maxLength": 8000
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "shp",
+            "kml",
+            "kmz",
+            "geojson",
+            "gpx",
+            "csv",
+            "xlsx",
+            "gpkg",
+            "manual",
+            "drawn",
+            "gps",
+            "lainnya"
+          ]
+        },
+        "importedAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "crs": {
+          "$ref": "#/$defs/crsRef"
+        },
+        "datumTransform": {
+          "type": "object",
+          "required": [
+            "method"
+          ],
+          "properties": {
+            "method": {
+              "enum": [
+                "id74-wgs84-7p",
+                "id74-wgs84-3p"
+              ]
+            },
+            "epsg": {
+              "type": "integer"
+            },
+            "accuracyM": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "field": {
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "date"
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "path",
+        "geometryTypes",
+        "featureCount"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "kind": {
+          "enum": [
+            "vector",
+            "track"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^layers/[A-Za-z0-9_.-]+\\.geojson$"
+        },
+        "geometryTypes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "Point",
+              "LineString",
+              "Polygon"
+            ]
+          },
+          "minItems": 1,
+          "description": "Jenis dasar. MultiX dihitung sebagai jenis dasarnya."
+        },
+        "featureCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "style": {
+          "$ref": "#/$defs/style"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "areaM2": {
+              "type": "number",
+              "minimum": 0
+            },
+            "lengthM": {
+              "type": "number",
+              "minimum": 0
+            },
+            "areaBasis": {
+              "enum": [
+                "ellipsoid-wgs84"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "updatedAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "customService": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "type",
+        "url"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "xyz",
+            "wms"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        },
+        "layers": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "measurement": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "coordinates",
+        "result",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "distance",
+            "area",
+            "azimuth"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "coordinates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lonlat"
+          },
+          "minItems": 2
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "distanceM": {
+              "type": "number"
+            },
+            "areaM2": {
+              "type": "number"
+            },
+            "perimeterM": {
+              "type": "number"
+            },
+            "azimuthDeg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "backAzimuthDeg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            }
+          },
+          "additionalProperties": false
+        },
+        "method": {
+          "enum": [
+            "geodesic-wgs84"
+          ]
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "note": {
+      "type": "object",
+      "required": [
+        "id",
+        "location",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "location": {
+          "type": "object",
+          "required": [
+            "lon",
+            "lat"
+          ],
+          "properties": {
+            "lon": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "altitudeM": {
+              "type": "number"
+            },
+            "accuracyM": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "createdAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "mediaIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "media": {
+      "type": "object",
+      "required": [
+        "id",
+        "path",
+        "mime"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^media/[A-Za-z0-9_.-]+$"
+        },
+        "mime": {
+          "type": "string",
+          "pattern": "^(image|video|audio)/[a-z0-9.+-]+$"
+        },
+        "takenAt": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "location": {
+          "type": "object",
+          "required": [
+            "lon",
+            "lat"
+          ],
+          "properties": {
+            "lon": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            "lat": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            "altitudeM": {
+              "type": "number"
+            },
+            "accuracyM": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "headingDeg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        }
+      },
+      "additionalProperties": false
+    },
+    "historyEntry": {
+      "type": "object",
+      "required": [
+        "at",
+        "op"
+      ],
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "op": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "layerId": {
+          "$ref": "#/$defs/id"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

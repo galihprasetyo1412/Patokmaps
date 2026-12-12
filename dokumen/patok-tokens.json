@@ -1,0 +1,114 @@
+{
+  "$description": "Token desain Patok Maps. Dibuat dari sumber yang sama dengan patok-tokens.css.",
+  "color": {
+    "light": {
+      "bg": "#F2F5F3",
+      "surface": "#FFFFFF",
+      "surface2": "#F7F9F8",
+      "border": "#D9E1DD",
+      "borderStrong": "#788F84",
+      "text": "#1C2723",
+      "muted": "#53635B",
+      "primary": "#1D5A42",
+      "primaryHover": "#164735",
+      "primaryTonal": "#E0EEE7",
+      "onPrimary": "#FFFFFF",
+      "secondary": "#15767A",
+      "secondaryTonal": "#DDF0F0",
+      "danger": "#B3261E",
+      "dangerBg": "#FCE8E6",
+      "warning": "#7A4B00",
+      "warningBg": "#FFF1D1",
+      "success": "#1B6B43",
+      "successBg": "#E1F3E8",
+      "info": "#1B5FB5",
+      "infoBg": "#E3EEFB",
+      "focus": "#1B6FD1",
+      "accent": "#C0322A",
+      "onDanger": "#FFFFFF",
+      "mapBg": "#E7EEEA",
+      "mapLine": "#BCCDC3",
+      "mapWater": "#BCDDE0"
+    },
+    "dark": {
+      "bg": "#0E1512",
+      "surface": "#151E1A",
+      "surface2": "#1A2520",
+      "border": "#2B3A33",
+      "borderStrong": "#6F867B",
+      "text": "#E5EDE8",
+      "muted": "#9DB0A6",
+      "primary": "#66C197",
+      "primaryHover": "#82D0AB",
+      "primaryTonal": "#1D3A2D",
+      "onPrimary": "#08170F",
+      "secondary": "#4CC1BD",
+      "secondaryTonal": "#17393A",
+      "danger": "#FF8F85",
+      "dangerBg": "#3B1A18",
+      "warning": "#F0C05A",
+      "warningBg": "#3A2E12",
+      "success": "#6FD19C",
+      "successBg": "#17331F",
+      "info": "#8DB9FF",
+      "infoBg": "#172A44",
+      "focus": "#7DB7FF",
+      "accent": "#FF7A6E",
+      "onDanger": "#2B0A07",
+      "mapBg": "#16211C",
+      "mapLine": "#2D4237",
+      "mapWater": "#1B3B40"
+    }
+  },
+  "layerPalette": [
+    "#E4572E",
+    "#2E86AB",
+    "#F5B700",
+    "#6A4C93",
+    "#1B998B",
+    "#C73E1D",
+    "#3C6E71",
+    "#9A5B2E"
+  ],
+  "font": {
+    "family": "Inter",
+    "fallback": "system-ui",
+    "size": {
+      "title": 24,
+      "section": 18,
+      "sub": 16,
+      "body": 16,
+      "bodySmall": 14,
+      "caption": 13
+    }
+  },
+  "space": {
+    "s1": 4,
+    "s2": 8,
+    "s3": 12,
+    "s4": 16,
+    "s5": 24,
+    "s6": 32,
+    "s7": 48
+  },
+  "radius": {
+    "control": 10,
+    "card": 12,
+    "sheet": 16,
+    "full": 999
+  },
+  "size": {
+    "tap": 48,
+    "control": 48,
+    "controlCompact": 40,
+    "sidebar": 248,
+    "rail": 72,
+    "topbar": 56,
+    "bottomNav": 64
+  },
+  "breakpoint": {
+    "tablet": 768,
+    "desktop": 1024
+  },
+  "note": "Satuan CSS dalam px; di Android pakai dp/sp sebagai pedoman visual, bukan salinan angka mentah."
+}

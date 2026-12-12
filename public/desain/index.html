@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="patok-version" content="0.9.0"><meta name="patok-build" content="2026-12-08">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design system Patok Maps</title>
+<meta name="description" content="Warna, tipografi, ikon, komponen, navigasi, dan tata letak responsif untuk Patok Maps di web, tablet, dan Android.">
+<style>
+/* Patok Maps: token desain (dibuat oleh build.py dari satu sumber palet).
+   Tema mengikuti pengaturan perangkat; atur data-theme="light" atau "dark" pada <html> untuk memaksa. */
+:root {
+  color-scheme: light;
+  --pm-font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pm-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pm-fs-title: 1.5rem;      /* 24 px, judul halaman */
+  --pm-fs-section: 1.125rem;  /* 18 px, judul bagian */
+  --pm-fs-sub: 1rem;          /* 16 px, subjudul */
+  --pm-fs-body: 1rem;         /* 16 px, isi (HP) */
+  --pm-fs-body-sm: 0.875rem;  /* 14 px, isi padat, tabel, tombol */
+  --pm-fs-caption: 0.8125rem; /* 13 px, keterangan */
+  --pm-s1: 4px; --pm-s2: 8px; --pm-s3: 12px; --pm-s4: 16px; --pm-s5: 24px; --pm-s6: 32px; --pm-s7: 48px;
+  --pm-r-control: 10px; --pm-r-card: 12px; --pm-r-sheet: 16px; --pm-r-full: 999px;
+  --pm-tap: 48px; --pm-control-h: 48px; --pm-control-h-compact: 40px;
+  --pm-sidebar-w: 248px; --pm-rail-w: 72px; --pm-topbar-h: 56px; --pm-bottomnav-h: 64px;
+  --pm-dur: 150ms;
+  --pm-bg: #F2F5F3;
+  --pm-surface: #FFFFFF;
+  --pm-surface-2: #F7F9F8;
+  --pm-border: #D9E1DD;
+  --pm-border-strong: #788F84;
+  --pm-text: #1C2723;
+  --pm-muted: #53635B;
+  --pm-primary: #1D5A42;
+  --pm-primary-hover: #164735;
+  --pm-primary-tonal: #E0EEE7;
+  --pm-on-primary: #FFFFFF;
+  --pm-secondary: #15767A;
+  --pm-secondary-tonal: #DDF0F0;
+  --pm-danger: #B3261E;
+  --pm-danger-bg: #FCE8E6;
+  --pm-warning: #7A4B00;
+  --pm-warning-bg: #FFF1D1;
+  --pm-success: #1B6B43;
+  --pm-success-bg: #E1F3E8;
+  --pm-info: #1B5FB5;
+  --pm-info-bg: #E3EEFB;
+  --pm-focus: #1B6FD1;
+  --pm-accent: #C0322A;
+  --pm-on-danger: #FFFFFF;
+  --pm-map-bg: #E7EEEA;
+  --pm-map-line: #BCCDC3;
+  --pm-map-water: #BCDDE0;
+  --pm-shadow-1: 0 1px 2px rgb(16 32 24 / 0.06);
+  --pm-shadow-2: 0 8px 24px rgb(16 32 24 / 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --pm-bg: #0E1512;
+    --pm-surface: #151E1A;
+    --pm-surface-2: #1A2520;
+    --pm-border: #2B3A33;
+    --pm-border-strong: #6F867B;
+    --pm-text: #E5EDE8;
+    --pm-muted: #9DB0A6;
+    --pm-primary: #66C197;
+    --pm-primary-hover: #82D0AB;
+    --pm-primary-tonal: #1D3A2D;
+    --pm-on-primary: #08170F;
+    --pm-secondary: #4CC1BD;
+    --pm-secondary-tonal: #17393A;
+    --pm-danger: #FF8F85;
+    --pm-danger-bg: #3B1A18;
+    --pm-warning: #F0C05A;
+    --pm-warning-bg: #3A2E12;
+    --pm-success: #6FD19C;
+    --pm-success-bg: #17331F;
+    --pm-info: #8DB9FF;
+    --pm-info-bg: #172A44;
+    --pm-focus: #7DB7FF;
+    --pm-accent: #FF7A6E;
+    --pm-on-danger: #2B0A07;
+    --pm-map-bg: #16211C;
+    --pm-map-line: #2D4237;
+    --pm-map-water: #1B3B40;
+    --pm-shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+    --pm-shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --pm-bg: #0E1512;
+  --pm-surface: #151E1A;
+  --pm-surface-2: #1A2520;
+  --pm-border: #2B3A33;
+  --pm-border-strong: #6F867B;
+  --pm-text: #E5EDE8;
+  --pm-muted: #9DB0A6;
+  --pm-primary: #66C197;
+  --pm-primary-hover: #82D0AB;
+  --pm-primary-tonal: #1D3A2D;
+  --pm-on-primary: #08170F;
+  --pm-secondary: #4CC1BD;
+  --pm-secondary-tonal: #17393A;
+  --pm-danger: #FF8F85;
+  --pm-danger-bg: #3B1A18;
+  --pm-warning: #F0C05A;
+  --pm-warning-bg: #3A2E12;
+  --pm-success: #6FD19C;
+  --pm-success-bg: #17331F;
+  --pm-info: #8DB9FF;
+  --pm-info-bg: #172A44;
+  --pm-focus: #7DB7FF;
+  --pm-accent: #FF7A6E;
+  --pm-on-danger: #2B0A07;
+  --pm-map-bg: #16211C;
+  --pm-map-line: #2D4237;
+  --pm-map-water: #1B3B40;
+  --pm-shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+  --pm-shadow-2: 0 8px 24px rgb(0 0 0 / 0.5);
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+/* ===== Patok Maps design system: komponen =====
+   Semua ukuran memakai token dari bagian atas berkas ini.
+   Tata letak responsif memakai container query pada .pm-wrap, jadi komponen yang sama
+   berlaku di halaman penuh, di bingkai pratinjau, dan nanti di WebView Android. */
+.pm-wrap{container-type:inline-size; container-name:pmapp}
+.pm-root, .pm-root *{box-sizing:border-box}
+.pm-root{font-family:var(--pm-font); font-size:var(--pm-fs-body); line-height:1.5; color:var(--pm-text); background:var(--pm-bg); -webkit-text-size-adjust:100%}
+.pm-root :focus-visible{outline:3px solid var(--pm-focus); outline-offset:2px}
+.pm-root svg.pm-i{width:24px; height:24px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.pm-root svg.pm-i--sm{width:20px; height:20px}
+.pm-num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum"}
+.pm-mono{font-family:var(--pm-mono); font-variant-numeric:tabular-nums}
+.pm-vh{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ---- Tipografi ---- */
+.pm-title{font-size:var(--pm-fs-title); line-height:1.33; font-weight:700; letter-spacing:-0.01em; margin:0}
+.pm-section{font-size:var(--pm-fs-section); line-height:1.44; font-weight:650; margin:0}
+.pm-sub{font-size:var(--pm-fs-sub); line-height:1.5; font-weight:600; margin:0}
+.pm-body{font-size:var(--pm-fs-body); line-height:1.5}
+.pm-body-sm{font-size:var(--pm-fs-body-sm); line-height:1.43}
+.pm-caption{font-size:var(--pm-fs-caption); line-height:1.4; color:var(--pm-muted)}
+
+/* ---- Tombol ---- */
+.pm-btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:var(--pm-control-h); padding:0 20px;
+  border:1px solid transparent; border-radius:var(--pm-r-control); font:inherit; font-weight:600; font-size:var(--pm-fs-body-sm); line-height:1;
+  cursor:pointer; text-decoration:none; white-space:nowrap; transition:background-color var(--pm-dur), border-color var(--pm-dur), color var(--pm-dur)}
+.pm-btn--primary{background:var(--pm-primary); color:var(--pm-on-primary)}
+.pm-btn--primary:hover{background:var(--pm-primary-hover)}
+.pm-btn--secondary{background:var(--pm-surface); color:var(--pm-text); border-color:var(--pm-border-strong)}
+.pm-btn--secondary:hover{background:var(--pm-surface-2); border-color:var(--pm-primary)}
+.pm-btn--tonal{background:var(--pm-primary-tonal); color:var(--pm-primary)}
+.pm-btn--tonal:hover{border-color:var(--pm-primary)}
+.pm-btn--text{background:transparent; color:var(--pm-primary); padding:0 12px}
+.pm-btn--text:hover{background:var(--pm-primary-tonal)}
+.pm-btn--danger{background:var(--pm-danger); color:var(--pm-on-danger)}
+.pm-btn--danger:hover{filter:brightness(.93)}
+.pm-btn--sm{min-height:var(--pm-control-h-compact); padding:0 14px}
+.pm-btn--block{display:flex; width:100%}
+.pm-btn--icon{width:var(--pm-tap); height:var(--pm-tap); min-height:0; padding:0; border-radius:var(--pm-r-control); background:transparent; color:var(--pm-text)}
+.pm-btn--icon:hover{background:var(--pm-surface-2)}
+.pm-btn--icon.pm-btn--tonal{background:var(--pm-primary-tonal); color:var(--pm-primary)}
+.pm-btn--fab{width:56px; height:56px; border-radius:var(--pm-r-full); padding:0; box-shadow:var(--pm-shadow-2); background:var(--pm-surface); color:var(--pm-text); border-color:var(--pm-border)}
+.pm-btn--fab.pm-btn--primary{background:var(--pm-primary); color:var(--pm-on-primary); border-color:transparent}
+.pm-btn[disabled], .pm-btn[aria-disabled=true]{opacity:.45; cursor:not-allowed; filter:none}
+.pm-btn[aria-busy=true]{cursor:progress}
+
+/* ---- Formulir ---- */
+.pm-field{display:grid; gap:6px; align-content:start}
+.pm-label{font-size:var(--pm-fs-body-sm); font-weight:600; color:var(--pm-text)}
+.pm-hint{font-size:var(--pm-fs-caption); color:var(--pm-muted); line-height:1.4}
+.pm-error{font-size:var(--pm-fs-caption); color:var(--pm-danger); display:flex; gap:6px; align-items:flex-start; line-height:1.4}
+.pm-input, .pm-select, .pm-textarea{width:100%; min-height:var(--pm-control-h); padding:0 14px; font:inherit; font-size:var(--pm-fs-body);
+  color:var(--pm-text); background:var(--pm-surface); border:1px solid var(--pm-border-strong); border-radius:var(--pm-r-control)}
+.pm-textarea{padding:12px 14px; min-height:120px; resize:vertical; line-height:1.5}
+.pm-select:required:invalid{color:var(--pm-muted)}
+.pm-select option{color:var(--pm-text)}
+.pm-input::placeholder, .pm-textarea::placeholder{color:var(--pm-muted); opacity:.9}
+.pm-input:hover, .pm-select:hover, .pm-textarea:hover{border-color:var(--pm-primary)}
+.pm-input:focus, .pm-select:focus, .pm-textarea:focus{border-color:var(--pm-primary); outline:3px solid var(--pm-focus); outline-offset:1px}
+.pm-input[aria-invalid=true], .pm-select[aria-invalid=true], .pm-textarea[aria-invalid=true]{border-color:var(--pm-danger)}
+.pm-input[disabled], .pm-select[disabled]{opacity:.55; background:var(--pm-surface-2); cursor:not-allowed}
+.pm-input--mono{font-family:var(--pm-mono); font-variant-numeric:tabular-nums}
+.pm-search{position:relative}
+.pm-search .pm-i{position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--pm-muted); pointer-events:none}
+.pm-search .pm-input{padding-left:44px}
+.pm-seg{display:inline-flex; justify-self:start; align-self:start; padding:3px; gap:2px; background:var(--pm-surface-2); border:1px solid var(--pm-border); border-radius:var(--pm-r-control)}
+.pm-seg button{min-height:calc(var(--pm-control-h) - 10px); padding:0 16px; border:0; border-radius:calc(var(--pm-r-control) - 3px); background:transparent; color:var(--pm-muted); font:inherit; font-size:var(--pm-fs-body-sm); font-weight:600; cursor:pointer}
+.pm-seg button[aria-pressed=true], .pm-seg button[aria-checked=true]{background:var(--pm-surface); color:var(--pm-primary); box-shadow:var(--pm-shadow-1)}
+.pm-check{display:flex; align-items:center; gap:12px; min-height:var(--pm-tap); cursor:pointer; font-size:var(--pm-fs-body)}
+.pm-check input{width:22px; height:22px; margin:0; flex:none; accent-color:var(--pm-primary)}
+.pm-check input.pm-switch{width:48px; height:28px}
+.pm-switch{appearance:none; -webkit-appearance:none; width:48px; height:28px; border-radius:14px; background:var(--pm-border-strong); position:relative; cursor:pointer; margin:0; flex:none; transition:background-color var(--pm-dur)}
+.pm-switch::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:var(--pm-surface); transition:transform var(--pm-dur)}
+.pm-switch:checked{background:var(--pm-primary)}
+.pm-switch:checked::after{transform:translateX(20px); background:var(--pm-on-primary)}
+.pm-range{width:100%; accent-color:var(--pm-primary); min-height:var(--pm-tap)}
+
+/* ---- Kartu, chip, lencana ---- */
+.pm-card{background:var(--pm-surface); border:1px solid var(--pm-border); border-radius:var(--pm-r-card); padding:var(--pm-s4); box-shadow:var(--pm-shadow-1)}
+.pm-card--flat{box-shadow:none}
+.pm-action{display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:center; text-align:left; width:100%; font:inherit; color:inherit; cursor:pointer;
+  padding:var(--pm-s4); background:var(--pm-surface); border:1px solid var(--pm-border); border-radius:var(--pm-r-card); box-shadow:var(--pm-shadow-1); text-decoration:none}
+.pm-action:hover{border-color:var(--pm-primary)}
+.pm-action__icon{grid-row:span 2; width:48px; height:48px; border-radius:var(--pm-r-control); display:grid; place-items:center; background:var(--pm-primary-tonal); color:var(--pm-primary)}
+.pm-action__title{font-weight:650; font-size:var(--pm-fs-sub); line-height:1.3}
+.pm-action__text{font-size:var(--pm-fs-caption); color:var(--pm-muted); line-height:1.4}
+.pm-chip{display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:0 12px; border-radius:var(--pm-r-full); border:1px solid var(--pm-border-strong); background:var(--pm-surface); color:var(--pm-text); font:inherit; font-size:var(--pm-fs-body-sm); cursor:pointer}
+.pm-chip[aria-pressed=true]{background:var(--pm-primary-tonal); border-color:var(--pm-primary); color:var(--pm-primary); font-weight:600}
+.pm-badge{display:inline-flex; align-items:center; gap:4px; min-height:22px; padding:0 8px; border-radius:var(--pm-r-full); font-size:var(--pm-fs-caption); font-weight:600; background:var(--pm-surface-2); color:var(--pm-muted); border:1px solid var(--pm-border)}
+.pm-badge--primary{background:var(--pm-primary-tonal); color:var(--pm-primary); border-color:transparent}
+.pm-badge--warning{background:var(--pm-warning-bg); color:var(--pm-warning); border-color:transparent}
+.pm-badge--danger{background:var(--pm-danger-bg); color:var(--pm-danger); border-color:transparent}
+
+/* ---- Pesan, memuat, kosong ---- */
+.pm-alert{display:flex; gap:12px; padding:12px 14px; border-radius:var(--pm-r-control); font-size:var(--pm-fs-body-sm); line-height:1.43; border:1px solid var(--pm-border)}
+.pm-alert .pm-i{margin-top:1px}
+.pm-alert__title{font-weight:650; display:block}
+.pm-alert--info{background:var(--pm-info-bg); color:var(--pm-info)}
+.pm-alert--warning{background:var(--pm-warning-bg); color:var(--pm-warning)}
+.pm-alert--danger{background:var(--pm-danger-bg); color:var(--pm-danger)}
+.pm-alert--success{background:var(--pm-success-bg); color:var(--pm-success)}
+@supports (color: color-mix(in srgb, red 50%, blue)){
+  .pm-alert--info{border-color:color-mix(in srgb, var(--pm-info) 30%, transparent)}
+  .pm-alert--warning{border-color:color-mix(in srgb, var(--pm-warning) 30%, transparent)}
+  .pm-alert--danger{border-color:color-mix(in srgb, var(--pm-danger) 30%, transparent)}
+  .pm-alert--success{border-color:color-mix(in srgb, var(--pm-success) 30%, transparent)}
+}
+.pm-toast{display:inline-flex; align-items:center; gap:12px; padding:12px 16px; border-radius:var(--pm-r-control); background:var(--pm-text); color:var(--pm-bg); font-size:var(--pm-fs-body-sm); box-shadow:var(--pm-shadow-2)}
+.pm-loading{display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--pm-border); border-radius:var(--pm-r-control); background:var(--pm-surface); font-size:var(--pm-fs-body-sm)}
+.pm-spinner{width:20px; height:20px; flex:none; border:3px solid var(--pm-border); border-top-color:var(--pm-primary); border-radius:50%; animation:pm-spin .8s linear infinite}
+@keyframes pm-spin{to{transform:rotate(360deg)}}
+.pm-progress{height:8px; border-radius:4px; background:var(--pm-border); overflow:hidden}
+.pm-progress > span{display:block; height:100%; width:var(--v,40%); background:var(--pm-primary); border-radius:4px; transition:width var(--pm-dur)}
+.pm-empty{display:grid; justify-items:center; gap:8px; text-align:center; padding:32px 16px}
+.pm-empty svg{width:120px; height:80px; color:var(--pm-map-line)}
+.pm-empty__title{font-weight:650; font-size:var(--pm-fs-sub)}
+.pm-empty__text{max-width:36ch; color:var(--pm-muted); font-size:var(--pm-fs-body-sm)}
+
+/* ---- Tabel (berubah jadi kartu pada lebar sempit) ---- */
+.pm-tablewrap{overflow:auto; border:1px solid var(--pm-border); border-radius:var(--pm-r-card); background:var(--pm-surface)}
+.pm-table{width:100%; border-collapse:collapse; font-size:var(--pm-fs-body-sm); font-variant-numeric:tabular-nums}
+.pm-table th, .pm-table td{padding:10px 14px; text-align:left; border-bottom:1px solid var(--pm-border); vertical-align:middle}
+.pm-table th{position:sticky; top:0; background:var(--pm-surface-2); color:var(--pm-muted); font-weight:600; white-space:nowrap}
+.pm-table td.pm-r, .pm-table th.pm-r{text-align:right}
+.pm-table tbody tr:last-child td{border-bottom:0}
+.pm-table tfoot td{font-weight:650; background:var(--pm-surface-2)}
+.pm-table tbody tr:hover{background:var(--pm-surface-2)}
+@container pmapp (max-width:767px){
+  .pm-table--cards thead{display:none}
+  .pm-table--cards, .pm-table--cards tbody, .pm-table--cards tfoot, .pm-table--cards tr, .pm-table--cards td{display:block; width:100%}
+  .pm-table--cards tr{padding:12px 14px; border-bottom:1px solid var(--pm-border)}
+  .pm-table--cards td{display:flex; justify-content:space-between; gap:16px; padding:4px 0; border:0; text-align:right}
+  .pm-table--cards td::before{content:attr(data-label); color:var(--pm-muted); text-align:left; font-weight:500}
+}
+
+/* ---- Navigasi ---- */
+.pm-topbar{display:flex; align-items:center; gap:8px; min-height:var(--pm-topbar-h); padding:0 8px 0 16px; background:var(--pm-surface); border-bottom:1px solid var(--pm-border)}
+.pm-topbar__title{font-size:var(--pm-fs-section); font-weight:650; margin:0; flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.pm-logo{display:inline-flex; align-items:center; gap:10px; font-weight:750; font-size:1.125rem; letter-spacing:-0.01em; color:var(--pm-text)}
+.pm-logo svg{width:22px; height:30px; flex:none}
+.pm-nav-item{display:flex; align-items:center; gap:12px; min-height:44px; padding:0 12px; border-radius:var(--pm-r-control); color:var(--pm-muted); font-weight:500; font-size:var(--pm-fs-body-sm); text-decoration:none; background:transparent; border:0; width:100%; font-family:inherit; cursor:pointer; text-align:left}
+.pm-nav-item:hover{background:var(--pm-surface-2); color:var(--pm-text)}
+.pm-nav-item[aria-current=page]{background:var(--pm-primary-tonal); color:var(--pm-primary); font-weight:650}
+.pm-side{display:none; flex-direction:column; gap:4px; padding:12px; background:var(--pm-surface); border-right:1px solid var(--pm-border); min-height:0; overflow:auto}
+.pm-side__head{display:flex; align-items:center; min-height:var(--pm-topbar-h); padding:0 4px 0 6px; margin-bottom:4px}
+.pm-side__spacer{flex:1}
+.pm-side--collapsed .pm-nav-label{display:none}
+.pm-side--collapsed .pm-nav-item{justify-content:center; padding:0}
+.pm-bottomnav{display:grid; grid-template-columns:repeat(5,1fr); background:var(--pm-surface); border-top:1px solid var(--pm-border); padding-bottom:env(safe-area-inset-bottom,0)}
+.pm-bn-item{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-height:var(--pm-bottomnav-h); min-width:0; padding:6px 0; border:0; background:transparent; color:var(--pm-muted); font:inherit; font-size:12px; letter-spacing:-0.01em; font-weight:500; line-height:1.2; cursor:pointer; text-decoration:none}
+.pm-bn-icon{width:56px; height:30px; border-radius:15px; display:grid; place-items:center}
+.pm-bn-item span.pm-bn-label{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pm-bn-item[aria-current=page]{color:var(--pm-primary); font-weight:650}
+.pm-bn-item[aria-current=page] .pm-bn-icon{background:var(--pm-primary-tonal)}
+.pm-tabs{display:flex; gap:4px; border-bottom:1px solid var(--pm-border); overflow-x:auto; scrollbar-width:none}
+.pm-tabs::-webkit-scrollbar{display:none}
+.pm-tabs button{flex:none; white-space:nowrap; min-height:var(--pm-tap); padding:0 16px; border:0; border-bottom:3px solid transparent; margin-bottom:-1px; background:transparent; color:var(--pm-muted); font:inherit; font-size:var(--pm-fs-body-sm); font-weight:600; cursor:pointer}
+.pm-tabs button[aria-selected=true]{color:var(--pm-primary); border-bottom-color:var(--pm-primary)}
+
+/* ---- Peta ---- */
+.pm-map{position:relative; min-height:0; overflow:hidden; background:var(--pm-map-bg)}
+.pm-map > svg.pm-mapart{position:absolute; inset:0; width:100%; height:100%; display:block}
+.pm-maptools{display:none; position:absolute; top:12px; left:12px; flex-direction:column; gap:2px; padding:4px; background:var(--pm-surface); border:1px solid var(--pm-border); border-radius:var(--pm-r-card); box-shadow:var(--pm-shadow-1)}
+.pm-maptools .pm-btn--icon{width:40px; height:40px}
+.pm-maptools .pm-btn--icon[aria-pressed=true]{background:var(--pm-primary-tonal); color:var(--pm-primary)}
+.pm-maptools hr{border:0; border-top:1px solid var(--pm-border); margin:2px 6px; width:auto}
+.pm-fabgroup{position:absolute; right:12px; bottom:12px; display:flex; flex-direction:column; gap:12px; align-items:flex-end}
+.pm-fabgroup .pm-btn--fab{width:48px; height:48px}
+.pm-fabgroup .pm-btn--fab.pm-btn--primary{width:56px; height:56px}
+.pm-mapsearch{position:absolute; top:12px; left:12px; right:12px}
+.pm-mapsearch .pm-input{box-shadow:var(--pm-shadow-2); border-color:var(--pm-border)}
+.pm-sheet{position:absolute; left:0; right:0; bottom:0; background:var(--pm-surface); border:1px solid var(--pm-border); border-bottom:0; border-radius:var(--pm-r-sheet) var(--pm-r-sheet) 0 0; box-shadow:var(--pm-shadow-2); padding:8px 16px 16px; max-height:80%; overflow:auto}
+.pm-sheet__handle{width:40px; height:4px; border-radius:2px; background:var(--pm-border-strong); margin:0 auto 12px}
+.pm-sheet[data-state=peek]{max-height:96px; overflow:hidden}
+.pm-sheet[data-state=half]{max-height:52%}
+.pm-sheet[data-state=full]{max-height:92%}
+.pm-kv{display:grid; grid-template-columns:auto 1fr; gap:6px 16px; font-size:var(--pm-fs-body-sm); margin:0}
+.pm-kv dt{color:var(--pm-muted)}
+.pm-kv dd{margin:0; text-align:right; font-variant-numeric:tabular-nums}
+.pm-panel{display:none; min-height:0; overflow:auto; background:var(--pm-surface); border-right:1px solid var(--pm-border); padding:12px; width:260px}
+.pm-inspector{display:none; min-height:0; overflow:auto; background:var(--pm-surface); border-left:1px solid var(--pm-border); padding:16px; width:260px}
+.pm-panel__head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px}
+.pm-layer{display:grid; grid-template-columns:auto auto 1fr auto; align-items:center; gap:10px; min-height:52px; padding:4px 8px; border-radius:var(--pm-r-control)}
+.pm-layer:hover{background:var(--pm-surface-2)}
+.pm-layer[aria-selected=true]{background:var(--pm-primary-tonal)}
+.pm-layer__sw{width:14px; height:14px; border-radius:4px; border:1px solid var(--pm-border-strong)}
+.pm-layer__name{font-size:var(--pm-fs-body-sm); font-weight:600; line-height:1.25}
+.pm-layer__meta{font-size:var(--pm-fs-caption); color:var(--pm-muted); display:block; font-weight:400}
+.pm-statusbar{display:none; align-items:center; gap:20px; min-height:32px; padding:0 16px; background:var(--pm-surface); border-top:1px solid var(--pm-border); font-size:var(--pm-fs-caption); color:var(--pm-muted)}
+.pm-statusbar .pm-mono{color:var(--pm-text)}
+.pm-statusbar__sp{flex:1}
+
+
+/* ---- Halaman, daftar, langkah, area unggah, dialog, menu ---- */
+.pm-view{display:grid; grid-template-columns:minmax(0,1fr); min-height:0; min-width:0}
+.pm-page{overflow:auto; padding:var(--pm-s4); min-height:0; min-width:0; align-content:start; display:grid; grid-template-columns:minmax(0,1fr)}
+.pm-page__in{width:100%; max-width:960px; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr); gap:var(--pm-s5); align-content:start}
+@container pmapp (min-width:768px){ .pm-page{padding:var(--pm-s5)} }
+.pm-autogrid{display:grid; gap:var(--pm-s4); grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.pm-stack{display:grid; grid-template-columns:minmax(0,1fr); gap:var(--pm-s3)}
+.pm-cluster{display:flex; flex-wrap:wrap; gap:var(--pm-s2); align-items:center}
+.pm-list{display:grid; border:1px solid var(--pm-border); border-radius:var(--pm-r-card); background:var(--pm-surface); overflow:hidden}
+.pm-row{display:flex; align-items:center; gap:12px; min-height:60px; padding:8px 8px 8px 16px; background:transparent; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; border:0; border-bottom:1px solid var(--pm-border)}
+.pm-row:last-child{border-bottom:0}
+.pm-row:hover{background:var(--pm-surface-2)}
+.pm-row__icon{width:40px; height:40px; border-radius:var(--pm-r-control); display:grid; place-items:center; background:var(--pm-primary-tonal); color:var(--pm-primary); flex:none}
+.pm-row__main{flex:1; min-width:0}
+.pm-row__title{display:block; font-weight:600; font-size:var(--pm-fs-body-sm); line-height:1.3}
+.pm-row__meta{display:block; font-size:var(--pm-fs-caption); color:var(--pm-muted); line-height:1.4}
+.pm-steps{display:flex; gap:16px; overflow-x:auto; list-style:none; margin:0; padding:0 0 4px; scrollbar-width:none}
+.pm-steps::-webkit-scrollbar{display:none}
+.pm-step{display:flex; align-items:center; gap:8px; white-space:nowrap; font-size:var(--pm-fs-caption); color:var(--pm-muted)}
+.pm-step__n{width:24px; height:24px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--pm-border-strong); font-weight:600; font-size:12px; flex:none}
+.pm-step[aria-current=step]{color:var(--pm-text); font-weight:650}
+.pm-step[aria-current=step] .pm-step__n{background:var(--pm-primary); color:var(--pm-on-primary); border-color:var(--pm-primary)}
+.pm-step[data-done] .pm-step__n{background:var(--pm-primary-tonal); color:var(--pm-primary); border-color:var(--pm-primary)}
+.pm-dropzone{display:grid; justify-items:center; gap:8px; text-align:center; padding:var(--pm-s5) var(--pm-s4); border:2px dashed var(--pm-border-strong); border-radius:var(--pm-r-card); background:var(--pm-surface)}
+.pm-dropzone[data-over]{border-color:var(--pm-primary); background:var(--pm-primary-tonal)}
+.pm-dialog-back{position:absolute; inset:0; background:rgb(0 0 0 / .45); display:grid; place-items:center; padding:16px; z-index:40}
+.pm-dialog{width:100%; max-width:440px; max-height:100%; overflow:auto; background:var(--pm-surface); color:var(--pm-text); border:1px solid var(--pm-border); border-radius:var(--pm-r-sheet); box-shadow:var(--pm-shadow-2); padding:20px; display:grid; gap:16px}
+.pm-dialog h2{margin:0; font-size:var(--pm-fs-section); line-height:1.4}
+.pm-dialog__actions{display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap}
+@container pmapp (max-width:767px){
+  .pm-dialog-back{align-items:end; padding:0}
+  .pm-dialog{max-width:none; border-radius:var(--pm-r-sheet) var(--pm-r-sheet) 0 0; border-bottom:0}
+  .pm-dialog__actions .pm-btn{flex:1}
+}
+.pm-menu{position:absolute; z-index:30; min-width:200px; padding:4px; background:var(--pm-surface); border:1px solid var(--pm-border); border-radius:var(--pm-r-control); box-shadow:var(--pm-shadow-2); display:grid}
+.pm-menu button{display:flex; align-items:center; gap:10px; min-height:44px; padding:0 12px; border:0; border-radius:8px; background:transparent; color:var(--pm-text); font:inherit; font-size:var(--pm-fs-body-sm); cursor:pointer; text-align:left}
+.pm-menu button:hover{background:var(--pm-surface-2)}
+.pm-menu button[data-danger]{color:var(--pm-danger)}
+.pm-toastwrap{position:absolute; left:0; right:0; bottom:calc(var(--pm-bottomnav-h) + 16px); display:grid; justify-items:center; pointer-events:none; z-index:60; padding:0 16px}
+@container pmapp (min-width:768px){ .pm-toastwrap{bottom:var(--pm-s5)} }
+.pm-chiprow{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none}
+.pm-chiprow::-webkit-scrollbar{display:none}
+.pm-chiprow .pm-chip{flex:none}
+.pm-kv--roomy{gap:10px 16px; font-size:var(--pm-fs-body)}
+.pm-card h2, .pm-card h3{margin:0}
+
+/* ---- Cangkang aplikasi responsif ---- */
+.pm-shell{display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; height:100%; min-height:0; background:var(--pm-bg); color:var(--pm-text); font-family:var(--pm-font); overflow:hidden; position:relative}
+.pm-main{display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; min-height:0; min-width:0}
+.pm-work{display:grid; grid-template-columns:minmax(0,1fr); min-height:0; position:relative}
+@container pmapp (min-width:768px){
+  .pm-shell{grid-template-columns:var(--pm-rail-w) minmax(0,1fr); grid-template-rows:minmax(0,1fr)}
+  .pm-side{display:flex}
+  .pm-side .pm-nav-label{display:none}
+  .pm-side .pm-nav-item{justify-content:center; padding:0}
+  .pm-side .pm-logo span{display:none}
+  .pm-bottomnav{display:none}
+  .pm-fabgroup, .pm-sheet, .pm-mapsearch{display:none}
+  .pm-maptools, .pm-statusbar{display:flex}
+}
+@container pmapp (min-width:1024px){
+  .pm-shell{grid-template-columns:var(--pm-sidebar-w) minmax(0,1fr)}
+  .pm-side .pm-nav-label{display:inline}
+  .pm-side .pm-nav-item{justify-content:flex-start; padding:0 12px}
+  .pm-side .pm-logo span{display:inline}
+  .pm-work{grid-template-columns:auto minmax(0,1fr) auto}
+  .pm-panel, .pm-inspector{display:block}
+}
+@media (prefers-reduced-motion: reduce){
+  .pm-root *{transition:none !important}
+  .pm-spinner{animation:none; border-top-color:var(--pm-accent)}
+}
+
+body.g{margin:0}
+.g-skip{position:absolute; left:-999px; top:8px; background:var(--pm-primary); color:var(--pm-on-primary); padding:8px 12px; border-radius:8px; z-index:50}
+.g-skip:focus{left:8px}
+.g-top{position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:nowrap; min-height:57px; padding:8px 16px; background:var(--pm-surface); border-bottom:1px solid var(--pm-border)}
+.g-sub{font-weight:500; color:var(--pm-muted); font-size:.875rem; margin-left:4px}
+.g-layout{max-width:1240px; margin:0 auto}
+.g-nav{position:sticky; top:57px; z-index:20; display:flex; gap:4px; overflow-x:auto; padding:6px 12px; background:var(--pm-bg); border-bottom:1px solid var(--pm-border)}
+.g-nav a{flex:none; display:inline-flex; align-items:center; min-height:40px; padding:0 12px; border-radius:var(--pm-r-control); color:var(--pm-muted); text-decoration:none; font-size:.875rem; font-weight:500}
+.g-nav a:hover{background:var(--pm-surface-2); color:var(--pm-text)}
+.g-main{padding:24px 16px 96px; min-width:0}
+.g-main > section{margin-bottom:64px; scroll-margin-top:120px}
+.g-main h1{font-size:2rem; line-height:1.15; letter-spacing:-0.02em; margin:0 0 12px; max-width:22ch}
+.g-main h2{font-size:1.5rem; line-height:1.25; letter-spacing:-0.01em; margin:0 0 8px}
+.g-main h3{font-size:1.125rem; margin:32px 0 8px}
+.g-main h4{font-size:1rem; margin:20px 0 8px}
+.g-main p{max-width:68ch; margin:0 0 12px}
+.g-lead{color:var(--pm-muted); font-size:1.0625rem; max-width:62ch}
+.g-demo{padding:16px; background:var(--pm-surface); border:1px solid var(--pm-border); border-radius:var(--pm-r-card); margin-top:12px}
+.g-demo + .g-demo{margin-top:12px}
+.g-row{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+.g-col{display:grid; gap:12px; grid-template-columns:minmax(0,1fr)}
+.g-cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; align-items:start}
+.g-cap{font-size:.8125rem; color:var(--pm-muted); margin:6px 0 0}
+.g-note{font-size:.875rem; color:var(--pm-muted); border-left:3px solid var(--pm-border-strong); padding-left:12px; margin:12px 0; max-width:68ch}
+.g-themes{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; margin-top:12px}
+.g-theme{padding:16px; border:1px solid; border-radius:var(--pm-r-card)}
+.g-sws{list-style:none; margin:0; padding:0; display:grid; gap:10px; grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.g-sws li{display:flex; gap:10px; align-items:center; font-size:.8125rem; line-height:1.35}
+.g-sw{width:32px; height:32px; flex:none; border-radius:8px; border:1px solid var(--pm-border); display:inline-block}
+.g-layers{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:10px 16px; font-size:.8125rem}
+.g-layers li{display:flex; align-items:center; gap:8px}
+code{font-family:var(--pm-mono); font-size:.8125rem}
+.g-mix{display:flex; height:28px; border-radius:8px; overflow:hidden; border:1px solid var(--pm-border); max-width:560px}
+.g-mix span{display:block; height:100%}
+.g-type{width:100%; border-collapse:collapse}
+.g-type td, .g-type th{padding:12px 8px; border-bottom:1px solid var(--pm-border); text-align:left; vertical-align:baseline}
+.g-type th{font-size:.8125rem; color:var(--pm-muted); font-weight:600}
+.g-spaces{display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap}
+.g-spaces div{display:grid; gap:6px; justify-items:center; font-size:.75rem; color:var(--pm-muted)}
+.g-spaces i{display:block; background:var(--pm-primary); border-radius:2px}
+.g-radii{display:flex; gap:16px; flex-wrap:wrap}
+.g-radii div{width:92px; height:68px; display:grid; place-items:center; background:var(--pm-primary-tonal); color:var(--pm-primary); border:1px solid var(--pm-primary); font-size:.75rem; font-weight:600; text-align:center}
+.g-shadows{display:flex; gap:24px; flex-wrap:wrap}
+.g-shadows div{width:150px; height:76px; border-radius:var(--pm-r-card); background:var(--pm-surface); border:1px solid var(--pm-border); display:grid; place-items:center; font-size:.8125rem}
+.g-tap{display:flex; gap:20px; align-items:center; flex-wrap:wrap}
+.g-tap .box{width:48px; height:48px; border:2px dashed var(--pm-primary); border-radius:10px; display:grid; place-items:center; color:var(--pm-text)}
+.g-icons{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:8px}
+.g-icon{display:grid; justify-items:center; gap:6px; padding:12px 6px; border:1px solid var(--pm-border); border-radius:var(--pm-r-control); background:var(--pm-surface); text-align:center}
+.g-icon code{font-size:.75rem}
+.g-mapdemo{position:relative; height:320px; border-radius:var(--pm-r-card); overflow:hidden; border:1px solid var(--pm-border)}
+.g-demo .pm-maptools, .g-mapdemo .pm-maptools{display:flex}
+.g-mapdemo .pm-statusbar{display:flex; position:absolute; left:0; right:0; bottom:0}
+.g-mapdemo .pm-fabgroup{display:flex}
+.g-mapdemo .pm-sheet{display:block}
+.g-static .pm-panel, .g-static .pm-inspector{display:block; width:auto; border:1px solid var(--pm-border); border-radius:var(--pm-r-card)}
+.g-static .pm-side{display:flex; position:static; width:var(--pm-sidebar-w); border:1px solid var(--pm-border); border-radius:var(--pm-r-card)}
+.g-static .pm-side--collapsed{width:var(--pm-rail-w)}
+.g-static .pm-bottomnav{border:1px solid var(--pm-border); border-radius:var(--pm-r-card); max-width:360px}
+.g-frame-scroll{overflow-x:auto; padding-bottom:12px}
+.g-frame{height:620px; border:1px solid var(--pm-border-strong); border-radius:16px; overflow:hidden; box-shadow:var(--pm-shadow-1); background:var(--pm-bg)}
+.g-frame .pm-wrap{height:100%}
+.g-frame--phone{width:360px}
+.g-frame--tablet{width:770px; height:560px}
+.g-frame--desktop{width:1122px; height:600px}
+.g-toastzone{min-height:56px; display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+.g-pre{margin:0; padding:16px; background:var(--pm-surface-2); border:1px solid var(--pm-border); border-radius:var(--pm-r-card); overflow:auto; font-family:var(--pm-mono); font-size:.8125rem; line-height:1.55; max-height:360px}
+.g-check{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.g-check li{display:flex; gap:10px; align-items:flex-start; font-size:.9375rem}
+.g-check svg{color:var(--pm-primary); margin-top:2px}
+.g-dl{display:grid; grid-template-columns:auto 1fr; gap:8px 16px; margin:0; font-size:.9375rem}
+.g-dl dt{font-weight:650}
+.g-dl dd{margin:0; color:var(--pm-muted)}
+@media (min-width:1024px){
+  .g-layout{display:grid; grid-template-columns:200px minmax(0,1fr); gap:32px; padding:0 24px}
+  .g-nav{top:73px; flex-direction:column; align-self:start; overflow:visible; border:0; background:transparent; padding:24px 0; height:fit-content}
+  .g-main{padding:32px 0 96px}
+}
+
+@media (max-width:520px){.g-sub{display:none}.g-top .pm-seg button{padding:0 11px}.g-top{padding:8px 12px}}
+
+@media (max-width:400px){.g-top .pm-seg button{padding:0 8px; font-size:.8125rem}.g-top .pm-logo{font-size:1rem}}
+
+</style>
+</head>
+<body class="g pm-root">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol><symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol><symbol id="i-locate" viewBox="0 0 24 24"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol><symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></symbol><symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></symbol><symbol id="i-pointer" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><circle cx="3" cy="17" r="1"/><circle cx="21" cy="7" r="1"/></symbol><symbol id="i-polygon" viewBox="0 0 24 24"><polygon points="12 3 21 9.5 17.5 20 6.5 20 3 9.5"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol><symbol id="i-copy-all" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/><path d="M12 15h4"/><path d="M14 13v4"/></symbol><symbol id="i-plus-square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 12h8"/><path d="M12 8v8"/></symbol>
+  <symbol id="pm-logo" viewBox="0 0 24 32"><rect x="9" y="2" width="6" height="26" rx="1" fill="currentColor"/><rect x="9" y="6" width="6" height="7" fill="var(--pm-accent)"/><path d="M4 29h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="pm-mapart" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="300" fill="var(--pm-map-bg)"/>
+    <g fill="none" stroke="var(--pm-map-line)" stroke-width="1.2">
+      <path d="M-10 250 C 60 215, 120 265, 200 225 S 340 170, 420 215"/>
+      <path d="M-10 225 C 60 190, 120 240, 200 200 S 340 145, 420 190"/>
+      <path d="M-10 200 C 60 165, 120 215, 200 175 S 340 120, 420 165"/>
+      <path d="M-10 175 C 60 140, 120 190, 200 150 S 340 95, 420 140"/>
+      <path d="M-10 150 C 60 115, 120 165, 200 125 S 340 70, 420 115"/>
+      <path d="M-10 125 C 60 90, 120 140, 200 100 S 340 45, 420 90"/>
+      <path d="M-10 100 C 60 65, 120 115, 200 75 S 340 20, 420 65"/>
+    </g>
+    <path d="M-10 40 C 80 70, 130 20, 210 60 S 330 110, 420 80" fill="none" stroke="var(--pm-map-water)" stroke-width="10" stroke-linecap="round"/>
+    <polygon points="150,150 215,125 262,168 235,215 170,212" fill="#2E86AB" fill-opacity=".28" stroke="#2E86AB" stroke-width="2.5"/>
+    <polygon points="285,95 330,82 348,120 310,135" fill="#E4572E" fill-opacity=".28" stroke="#E4572E" stroke-width="2.5"/>
+    <polyline points="60,230 110,205 150,150" fill="none" stroke="var(--pm-accent)" stroke-width="3" stroke-dasharray="7 5"/>
+    <g fill="var(--pm-surface)" stroke="var(--pm-accent)" stroke-width="2.5"><circle cx="60" cy="230" r="5"/><circle cx="110" cy="205" r="5"/><circle cx="150" cy="150" r="5"/></g>
+  </symbol>
+</svg>
+
+<a class="g-skip" href="#main">Lewati ke isi</a>
+<header class="g-top">
+  <div class="pm-logo"><svg aria-hidden="true"><use href="#pm-logo"/></svg>Patok Maps<span class="g-sub">Design system v0.9.0</span></div>
+  <div class="pm-seg" id="themeSeg" role="radiogroup" aria-label="Tema tampilan">
+    <button type="button" role="radio" aria-checked="true" data-theme="auto">Otomatis</button>
+    <button type="button" role="radio" aria-checked="false" data-theme="light">Terang</button>
+    <button type="button" role="radio" aria-checked="false" data-theme="dark">Gelap</button>
+  </div>
+</header>
+
+<div class="g-layout">
+<nav class="g-nav" aria-label="Bagian halaman">
+  <a href="#dasar">Dasar</a><a href="#warna">Warna</a><a href="#tipografi">Tipografi</a><a href="#ukuran">Ukuran</a><a href="#ikon">Ikon</a>
+  <a href="#komponen">Komponen</a><a href="#navigasi">Navigasi</a><a href="#peta">Komponen peta</a><a href="#responsif">Tata letak</a><a href="#kualitas">Standar kualitas</a><a href="#berkas">Token dan berkas</a>
+</nav>
+
+<main id="main" class="g-main">
+
+<section id="dasar">
+  <h1>Satu aplikasi pemetaan yang sama di laptop, tablet, dan Android</h1>
+  <p class="g-lead">Panduan ini menetapkan warna, huruf, ikon, komponen, dan pola tata letak Patok Maps. Semua halaman berikutnya dibangun dari bagian ini, sehingga fitur baru tidak mengubah desain secara keseluruhan.</p>
+
+  <h3>Enam karakter desain</h3>
+  <dl class="g-dl">
+    <dt>Minimalis</dt><dd>Tidak ada ornamen yang tidak membantu pekerjaan.</dd>
+    <dt>Modern</dt><dd>Mengikuti pola aplikasi masa kini: bottom navigation, bottom sheet, sidebar.</dd>
+    <dt>Profesional</dt><dd>Angka koordinat jelas dan rata, warna tenang, cocok untuk pekerjaan teknis.</dd>
+    <dt>Intuitif</dt><dd>Pengguna baru tahu harus mulai dari mana. Pilihan penting tidak terpilih otomatis.</dd>
+    <dt>Responsif</dt><dd>Tata letak berubah menurut lebar layar, bukan sekadar mengecil.</dd>
+    <dt>Fungsional</dt><dd>Menyelesaikan pekerjaan lebih penting daripada tampilan.</dd>
+  </dl>
+
+  <h3>Cara memakai warna</h3>
+  <p>Hijau tua hanya untuk tombol penting, menu yang aktif, indikator, dan identitas. Sebagian besar layar berwarna netral supaya peta, tabel, dan angka tetap terbaca.</p>
+  <div class="g-mix" role="img" aria-label="Perkiraan proporsi warna: 72 persen netral terang, 20 persen teks dan garis, 7 persen hijau, 1 persen merah patok">
+    <span style="width:72%; background:var(--pm-border)"></span><span style="width:20%; background:var(--pm-border-strong)"></span><span style="width:7%; background:var(--pm-primary)"></span><span style="width:1%; background:var(--pm-accent)"></span>
+  </div>
+  <p class="g-cap">Perkiraan proporsi pada satu layar: netral 72 persen, teks dan garis 20 persen, hijau 7 persen, merah patok 1 persen.</p>
+  <div class="g-note">Merah patok hanya muncul di logo dan pada garis ukur di peta. Ia tidak dipakai untuk tombol atau menu.</div>
+
+  <h3>Keputusan yang dikunci</h3>
+  <div class="pm-tablewrap"><table class="pm-table">
+    <thead><tr><th>No</th><th>Keputusan</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Desain mobile-first</td><td><span class="pm-badge pm-badge--primary">Wajib</span></td></tr>
+      <tr><td>2</td><td>Mendukung desktop, tablet, dan Android</td><td><span class="pm-badge pm-badge--primary">Wajib</span></td></tr>
+      <tr><td>3</td><td>Lima menu utama: Beranda, Koordinat, Pengukuran, Peta, Berkas</td><td><span class="pm-badge pm-badge--primary">Wajib</span></td></tr>
+      <tr><td>4</td><td>Bottom navigation di Android</td><td><span class="pm-badge pm-badge--primary">Wajib</span></td></tr>
+      <tr><td>5</td><td>Sidebar di desktop</td><td><span class="pm-badge pm-badge--primary">Wajib</span></td></tr>
+      <tr><td>6</td><td>Peta sebagai ruang kerja utama</td><td><span class="pm-badge pm-badge--primary">Wajib</span></td></tr>
+      <tr><td>7</td><td>Bottom sheet untuk informasi objek di Android</td><td><span class="pm-badge pm-badge--primary">Wajib</span></td></tr>
+      <tr><td>8</td><td>Design system yang konsisten</td><td><span class="pm-badge pm-badge--primary">Wajib</span></td></tr>
+      <tr><td>9</td><td>Dark mode dengan palet tersendiri</td><td><span class="pm-badge">Direncanakan</span></td></tr>
+      <tr><td>10</td><td>Dukungan offline</td><td><span class="pm-badge">Target utama</span></td></tr>
+      <tr><td>11</td><td>Pengelolaan proyek</td><td><span class="pm-badge">Target utama</span></td></tr>
+      <tr><td>12</td><td>PWA sebelum Android native</td><td><span class="pm-badge">Rekomendasi</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="warna">
+  <h2>Warna</h2>
+  <p>Palet terang dan gelap dirancang terpisah, bukan hasil membalik warna. Tema bisa diganti dengan pilihan di bagian atas halaman ini.</p>
+  <div class="g-themes"><div class="g-theme" style="background:#F2F5F3;color:#1C2723;border-color:#D9E1DD"><h4 style="margin:0 0 10px;font-size:1rem">Terang</h4><ul class="g-sws"><li><span class="g-sw" style="background:#F2F5F3;border-color:#788F84"></span><span><b>Latar halaman</b><br><code>#F2F5F3</code></span></li><li><span class="g-sw" style="background:#FFFFFF;border-color:#788F84"></span><span><b>Kartu, panel, sheet</b><br><code>#FFFFFF</code></span></li><li><span class="g-sw" style="background:#F7F9F8;border-color:#788F84"></span><span><b>Latar tabel, hover</b><br><code>#F7F9F8</code></span></li><li><span class="g-sw" style="background:#D9E1DD;border-color:#788F84"></span><span><b>Garis pemisah</b><br><code>#D9E1DD</code></span></li><li><span class="g-sw" style="background:#788F84;border-color:#788F84"></span><span><b>Batas kontrol</b><br><code>#788F84</code></span></li><li><span class="g-sw" style="background:#1C2723;border-color:#788F84"></span><span><b>Teks utama</b><br><code>#1C2723</code></span></li><li><span class="g-sw" style="background:#53635B;border-color:#788F84"></span><span><b>Teks pendukung</b><br><code>#53635B</code></span></li><li><span class="g-sw" style="background:#1D5A42;border-color:#788F84"></span><span><b>Hijau tua utama</b><br><code>#1D5A42</code></span></li><li><span class="g-sw" style="background:#164735;border-color:#788F84"></span><span><b>Utama saat disentuh</b><br><code>#164735</code></span></li><li><span class="g-sw" style="background:#E0EEE7;border-color:#788F84"></span><span><b>Latar aktif lembut</b><br><code>#E0EEE7</code></span></li><li><span class="g-sw" style="background:#15767A;border-color:#788F84"></span><span><b>Hijau kebiruan</b><br><code>#15767A</code></span></li><li><span class="g-sw" style="background:#DDF0F0;border-color:#788F84"></span><span><b>Latar sekunder lembut</b><br><code>#DDF0F0</code></span></li><li><span class="g-sw" style="background:#B3261E;border-color:#788F84"></span><span><b>Bahaya dan hapus</b><br><code>#B3261E</code></span></li><li><span class="g-sw" style="background:#7A4B00;border-color:#788F84"></span><span><b>Peringatan</b><br><code>#7A4B00</code></span></li><li><span class="g-sw" style="background:#1B6B43;border-color:#788F84"></span><span><b>Berhasil</b><br><code>#1B6B43</code></span></li><li><span class="g-sw" style="background:#1B5FB5;border-color:#788F84"></span><span><b>Informasi</b><br><code>#1B5FB5</code></span></li><li><span class="g-sw" style="background:#1B6FD1;border-color:#788F84"></span><span><b>Cincin fokus</b><br><code>#1B6FD1</code></span></li><li><span class="g-sw" style="background:#C0322A;border-color:#788F84"></span><span><b>Merah patok (logo, garis ukur)</b><br><code>#C0322A</code></span></li></ul></div><div class="g-theme" style="background:#0E1512;color:#E5EDE8;border-color:#2B3A33"><h4 style="margin:0 0 10px;font-size:1rem">Gelap</h4><ul class="g-sws"><li><span class="g-sw" style="background:#0E1512;border-color:#6F867B"></span><span><b>Latar halaman</b><br><code>#0E1512</code></span></li><li><span class="g-sw" style="background:#151E1A;border-color:#6F867B"></span><span><b>Kartu, panel, sheet</b><br><code>#151E1A</code></span></li><li><span class="g-sw" style="background:#1A2520;border-color:#6F867B"></span><span><b>Latar tabel, hover</b><br><code>#1A2520</code></span></li><li><span class="g-sw" style="background:#2B3A33;border-color:#6F867B"></span><span><b>Garis pemisah</b><br><code>#2B3A33</code></span></li><li><span class="g-sw" style="background:#6F867B;border-color:#6F867B"></span><span><b>Batas kontrol</b><br><code>#6F867B</code></span></li><li><span class="g-sw" style="background:#E5EDE8;border-color:#6F867B"></span><span><b>Teks utama</b><br><code>#E5EDE8</code></span></li><li><span class="g-sw" style="background:#9DB0A6;border-color:#6F867B"></span><span><b>Teks pendukung</b><br><code>#9DB0A6</code></span></li><li><span class="g-sw" style="background:#66C197;border-color:#6F867B"></span><span><b>Hijau tua utama</b><br><code>#66C197</code></span></li><li><span class="g-sw" style="background:#82D0AB;border-color:#6F867B"></span><span><b>Utama saat disentuh</b><br><code>#82D0AB</code></span></li><li><span class="g-sw" style="background:#1D3A2D;border-color:#6F867B"></span><span><b>Latar aktif lembut</b><br><code>#1D3A2D</code></span></li><li><span class="g-sw" style="background:#4CC1BD;border-color:#6F867B"></span><span><b>Hijau kebiruan</b><br><code>#4CC1BD</code></span></li><li><span class="g-sw" style="background:#17393A;border-color:#6F867B"></span><span><b>Latar sekunder lembut</b><br><code>#17393A</code></span></li><li><span class="g-sw" style="background:#FF8F85;border-color:#6F867B"></span><span><b>Bahaya dan hapus</b><br><code>#FF8F85</code></span></li><li><span class="g-sw" style="background:#F0C05A;border-color:#6F867B"></span><span><b>Peringatan</b><br><code>#F0C05A</code></span></li><li><span class="g-sw" style="background:#6FD19C;border-color:#6F867B"></span><span><b>Berhasil</b><br><code>#6FD19C</code></span></li><li><span class="g-sw" style="background:#8DB9FF;border-color:#6F867B"></span><span><b>Informasi</b><br><code>#8DB9FF</code></span></li><li><span class="g-sw" style="background:#7DB7FF;border-color:#6F867B"></span><span><b>Cincin fokus</b><br><code>#7DB7FF</code></span></li><li><span class="g-sw" style="background:#FF7A6E;border-color:#6F867B"></span><span><b>Merah patok (logo, garis ukur)</b><br><code>#FF7A6E</code></span></li></ul></div></div>
+
+  <h3>Warna layer di peta</h3>
+  <p>Delapan warna ini dipakai bergiliran untuk layer. Isian poligon memakai opasitas 30 persen dan garis tepi memakai warna penuh.</p>
+  <ul class="g-layers"><li><span class="g-sw" style="background:#E4572E"></span><code>#E4572E</code></li><li><span class="g-sw" style="background:#2E86AB"></span><code>#2E86AB</code></li><li><span class="g-sw" style="background:#F5B700"></span><code>#F5B700</code></li><li><span class="g-sw" style="background:#6A4C93"></span><code>#6A4C93</code></li><li><span class="g-sw" style="background:#1B998B"></span><code>#1B998B</code></li><li><span class="g-sw" style="background:#C73E1D"></span><code>#C73E1D</code></li><li><span class="g-sw" style="background:#3C6E71"></span><code>#3C6E71</code></li><li><span class="g-sw" style="background:#9A5B2E"></span><code>#9A5B2E</code></li></ul>
+
+  <h3>Kontras</h3>
+  <p>Teks diuji terhadap 4,5:1 dan batas kontrol serta cincin fokus terhadap 3:1 (WCAG 2.1). Nilai dihitung otomatis dari palet yang dipakai halaman ini.</p>
+  <div class="pm-tablewrap"><table class="pm-table">
+    <thead><tr><th>Pasangan warna</th><th class="pm-r">Minimum</th><th class="pm-r">Terang</th><th></th><th class="pm-r">Gelap</th><th></th></tr></thead>
+    <tbody><tr><td>Teks utama di atas latar halaman</td><td class="pm-r">4.5:1</td><td class="pm-r">14.03</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">15.52</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Teks utama di atas kartu</td><td class="pm-r">4.5:1</td><td class="pm-r">15.40</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">14.29</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Teks pendukung di atas kartu</td><td class="pm-r">4.5:1</td><td class="pm-r">6.36</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">7.46</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Teks pendukung di atas latar halaman</td><td class="pm-r">4.5:1</td><td class="pm-r">5.79</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">8.10</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Hijau utama di atas kartu</td><td class="pm-r">4.5:1</td><td class="pm-r">8.10</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">7.82</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Hijau utama di atas latar halaman</td><td class="pm-r">4.5:1</td><td class="pm-r">7.38</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">8.50</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Teks di tombol utama di atas tombol utama</td><td class="pm-r">4.5:1</td><td class="pm-r">8.10</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">8.46</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Teks di tombol utama di atas tombol utama (disentuh)</td><td class="pm-r">4.5:1</td><td class="pm-r">10.57</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">10.14</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Hijau utama di atas latar aktif</td><td class="pm-r">4.5:1</td><td class="pm-r">6.77</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">5.69</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Hijau kebiruan di atas kartu</td><td class="pm-r">4.5:1</td><td class="pm-r">5.38</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">7.85</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Hijau kebiruan di atas latar sekunder</td><td class="pm-r">4.5:1</td><td class="pm-r">4.56</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">5.75</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Bahaya di atas kartu</td><td class="pm-r">4.5:1</td><td class="pm-r">6.54</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">7.72</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Bahaya di atas latar pesan</td><td class="pm-r">4.5:1</td><td class="pm-r">5.55</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">7.07</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Peringatan di atas latar pesan</td><td class="pm-r">4.5:1</td><td class="pm-r">6.62</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">7.85</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Berhasil di atas latar pesan</td><td class="pm-r">4.5:1</td><td class="pm-r">5.63</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">7.37</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Informasi di atas latar pesan</td><td class="pm-r">4.5:1</td><td class="pm-r">5.34</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">7.25</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Batas kontrol di atas kartu</td><td class="pm-r">3:1</td><td class="pm-r">3.46</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">4.36</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Cincin fokus di atas kartu</td><td class="pm-r">3:1</td><td class="pm-r">4.95</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">8.19</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Cincin fokus di atas latar halaman</td><td class="pm-r">3:1</td><td class="pm-r">4.51</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">8.89</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Merah patok di atas kartu</td><td class="pm-r">4.5:1</td><td class="pm-r">5.63</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">6.70</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr><tr><td>Teks utama di atas latar aktif</td><td class="pm-r">4.5:1</td><td class="pm-r">12.87</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td><td class="pm-r">10.39</td><td><span class="pm-badge pm-badge--primary">Lolos</span></td></tr></tbody>
+  </table></div>
+</section>
+
+<section id="tipografi">
+  <h2>Tipografi</h2>
+  <p>Inter sebagai huruf utama. Berkas huruf sebaiknya disimpan di server sendiri agar aplikasi tetap tampil sama saat offline. Selama belum dipasang, tampilan memakai huruf bawaan perangkat sehingga bentuk hurufnya bisa sedikit berbeda dari contoh di desain akhir.</p>
+  <div class="g-demo"><table class="g-type">
+    <thead><tr><th>Gaya</th><th>Ukuran</th><th>Contoh</th></tr></thead>
+    <tbody>
+      <tr><td>Judul halaman</td><td>24 px, tebal 700</td><td><span class="pm-title">Hitung luas kawasan</span></td></tr>
+      <tr><td>Judul bagian</td><td>18 px, tebal 650</td><td><span class="pm-section">Hasil perhitungan</span></td></tr>
+      <tr><td>Subjudul</td><td>16 px, tebal 600</td><td><span class="pm-sub">Sistem koordinat berkas</span></td></tr>
+      <tr><td>Isi</td><td>16 px, HP</td><td><span class="pm-body">Pilih berkas shapefile beserta .dbf dan .prj, atau satu berkas .zip.</span></td></tr>
+      <tr><td>Isi padat</td><td>14 px, tabel dan tombol</td><td><span class="pm-body-sm">Petak 12, luas 12,4500 ha, keliling 1.520 m.</span></td></tr>
+      <tr><td>Keterangan</td><td>13 px</td><td><span class="pm-caption">Luas dihitung pada elipsoid WGS 84.</span></td></tr>
+      <tr><td>Angka koordinat</td><td>15 px, lebar angka tetap</td><td><span class="pm-mono" style="font-size:.9375rem">-6.208763, 106.845599</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="g-note">Ukuran terkecil adalah 13 px. Pekerjaan di lapangan sering dilakukan di bawah sinar matahari, jadi teks yang kecil dan pucat dihindari.</div>
+</section>
+
+<section id="ukuran">
+  <h2>Spasi, radius, bayangan, dan area sentuh</h2>
+  <h3>Spasi</h3>
+  <p>Kelipatan 4 px. Jarak antarkomponen 8 sampai 16 px, padding kartu 16 px.</p>
+  <div class="g-demo"><div class="g-spaces">
+    <div><i style="width:4px;height:4px"></i>4</div><div><i style="width:8px;height:8px"></i>8</div><div><i style="width:12px;height:12px"></i>12</div>
+    <div><i style="width:16px;height:16px"></i>16</div><div><i style="width:24px;height:24px"></i>24</div><div><i style="width:32px;height:32px"></i>32</div><div><i style="width:48px;height:48px"></i>48</div>
+  </div></div>
+  <h3>Radius</h3>
+  <div class="g-demo"><div class="g-radii">
+    <div style="border-radius:10px">10 px<br>tombol, input</div><div style="border-radius:12px">12 px<br>kartu</div><div style="border-radius:16px 16px 0 0">16 px<br>bottom sheet</div><div style="border-radius:999px">penuh<br>chip, FAB</div>
+  </div></div>
+  <h3>Bayangan</h3>
+  <p>Sangat tipis. Garis tepi membawa sebagian besar pemisahan, bayangan hanya memisahkan panel yang melayang di atas peta.</p>
+  <div class="g-demo"><div class="g-shadows">
+    <div style="box-shadow:var(--pm-shadow-1)">Kartu</div><div style="box-shadow:var(--pm-shadow-2)">Sheet dan menu</div><div style="box-shadow:none">Datar</div>
+  </div></div>
+  <h3>Area sentuh</h3>
+  <p>Semua kontrol yang bisa ditekan minimal 48 x 48. Ikon boleh lebih kecil, tetapi area sentuhnya tidak. Pada desktop, toolbar peta memakai 40 px.</p>
+  <div class="g-demo"><div class="g-tap">
+    <div class="box"><svg class="pm-i" aria-hidden="true"><use href="#i-locate"/></svg></div><span class="pm-body-sm">Ikon 24 px di dalam area sentuh 48 px</span>
+  </div></div>
+</section>
+
+<section id="ikon">
+  <h2>Ikon</h2>
+  <p>Gaya Lucide: kisi 24 px, goresan 2 px, ujung bulat, warna mengikuti teks (<code>currentColor</code>). Ukuran 24 px untuk navigasi dan 20 px di dalam tombol.</p>
+  <div class="g-note">Ikon di halaman ini saya tulis ulang dari ingatan gaya Lucide karena belum ada akses ke paketnya. Saat implementasi, ambil dari paket Lucide resmi supaya bentuknya persis. Ikon bertanda "kustom" (garis dan poligon) memang tidak ada padanan langsung.</div>
+  <ul class="g-icons"><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-home"/></svg><code>home</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-crosshair"/></svg><code>crosshair</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-ruler"/></svg><code>ruler</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-map"/></svg><code>map</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-folder"/></svg><code>folder</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-sliders"/></svg><code>sliders</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-help"/></svg><code>help</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-search"/></svg><code>search</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-plus"/></svg><code>plus</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-x"/></svg><code>x</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-copy"/></svg><code>copy</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-download"/></svg><code>download</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-upload"/></svg><code>upload</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-locate"/></svg><code>locate</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-compass"/></svg><code>compass</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-layers"/></svg><code>layers</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-pin"/></svg><code>pin</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-check"/></svg><code>check</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-alert"/></svg><code>alert</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-info"/></svg><code>info</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-menu"/></svg><code>menu</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-chevron-down"/></svg><code>chevron-down</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-chevron-right"/></svg><code>chevron-right</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-chevron-left"/></svg><code>chevron-left</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-trash"/></svg><code>trash</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-more"/></svg><code>more</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-table"/></svg><code>table</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-wifi-off"/></svg><code>wifi-off</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-pointer"/></svg><code>pointer</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-line"/></svg><code>line</code><span class=pm-caption>kustom</span></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-polygon"/></svg><code>polygon</code><span class=pm-caption>kustom</span></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-file"/></svg><code>file</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-pencil"/></svg><code>pencil</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-save"/></svg><code>save</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-arrow-right"/></svg><code>arrow-right</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-clock"/></svg><code>clock</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-sort"/></svg><code>sort</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-copy-all"/></svg><code>copy-all</code></li><li class="g-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-plus-square"/></svg><code>plus-square</code></li></ul>
+</section>
+
+<section id="komponen">
+  <h2>Komponen</h2>
+
+  <h3>Tombol</h3>
+  <div class="g-demo g-col">
+    <div class="g-row">
+      <button class="pm-btn pm-btn--primary" type="button">Hitung luas</button>
+      <button class="pm-btn pm-btn--secondary" type="button">Impor berkas</button>
+      <button class="pm-btn pm-btn--tonal" type="button">Tampilkan di peta</button>
+      <button class="pm-btn pm-btn--text" type="button">Batal</button>
+      <button class="pm-btn pm-btn--danger" type="button">Hapus layer</button>
+    </div>
+    <div class="g-row">
+      <button class="pm-btn pm-btn--primary" type="button"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-download"/></svg>Ekspor</button>
+      <button class="pm-btn pm-btn--secondary pm-btn--sm" type="button">Ringkas 40 px</button>
+      <button class="pm-btn pm-btn--icon" type="button" aria-label="Salin"><svg class="pm-i" aria-hidden="true"><use href="#i-copy"/></svg></button>
+      <button class="pm-btn pm-btn--icon pm-btn--tonal" type="button" aria-label="Layer"><svg class="pm-i" aria-hidden="true"><use href="#i-layers"/></svg></button>
+      <button class="pm-btn pm-btn--fab pm-btn--primary" type="button" aria-label="Tambah titik"><svg class="pm-i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+    <div class="g-row">
+      <button class="pm-btn pm-btn--primary" type="button" disabled>Tidak aktif</button>
+      <button class="pm-btn pm-btn--primary" type="button" id="busyBtn">Simpan proyek</button>
+    </div>
+    <p class="g-cap">Satu tombol utama per layar. Tombol yang sedang bekerja berubah label dan tidak bisa ditekan dua kali. Tombol Simpan proyek di atas bisa dicoba.</p>
+  </div>
+
+  <h3>Formulir</h3>
+  <div class="g-demo g-cols">
+    <div class="pm-field"><label class="pm-label" for="d-fmt">Format koordinat yang Anda punya</label>
+      <select class="pm-select" id="d-fmt" required><option value="" selected disabled>Silakan pilih format...</option><option>Derajat desimal</option><option>DMS</option><option>UTM</option></select>
+      <span class="pm-hint">Ada tiga pilihan. Pilihan penting tidak dipilihkan otomatis.</span></div>
+    <div class="pm-field"><label class="pm-label" for="d-lat">Lintang</label>
+      <input class="pm-input pm-input--mono" id="d-lat" value="-6.208763" inputmode="decimal" autocomplete="off">
+      <span class="pm-hint">Negatif untuk selatan. Teks DMS juga diterima.</span></div>
+    <div class="pm-field"><label class="pm-label" for="d-bad">Bujur</label>
+      <input class="pm-input pm-input--mono" id="d-bad" value="1068.4" aria-invalid="true" aria-describedby="d-bad-err" autocomplete="off">
+      <span class="pm-error" id="d-bad-err"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-alert"/></svg>Bujur harus antara -180 dan 180. Cek apakah titik desimalnya bergeser.</span></div>
+    <div class="pm-field"><label class="pm-label" for="d-ta">Titik koordinat</label>
+      <textarea class="pm-textarea pm-input--mono" id="d-ta" placeholder="706000 9313000&#10;706500 9313000"></textarea></div>
+    <div class="pm-field"><label class="pm-label" for="d-s">Cari fitur atau proyek</label>
+      <div class="pm-search"><svg class="pm-i" aria-hidden="true"><use href="#i-search"/></svg><input class="pm-input" id="d-s" type="search" placeholder="Misalnya: hitung luas"></div></div>
+    <div class="pm-field"><span class="pm-label" id="d-seg-l">Format hasil</span>
+      <div class="pm-seg" role="group" aria-labelledby="d-seg-l"><button type="button" aria-pressed="true">Desimal</button><button type="button" aria-pressed="false">DMS</button><button type="button" aria-pressed="false">UTM</button></div></div>
+    <div class="pm-field">
+      <label class="pm-check"><input type="checkbox" checked> Sertakan titik penutup poligon</label>
+      <label class="pm-check"><input class="pm-switch" type="checkbox" role="switch" checked> Simpan otomatis</label>
+      <label class="pm-label" for="d-rng">Opasitas layer</label><input class="pm-range" id="d-rng" type="range" min="10" max="100" value="70"></div>
+  </div>
+
+  <h3>Kartu</h3>
+  <div class="g-cols">
+    <button class="pm-action" type="button"><span class="pm-action__icon"><svg class="pm-i" aria-hidden="true"><use href="#i-crosshair"/></svg></span><span class="pm-action__title">Konversi koordinat</span><span class="pm-action__text">Ubah antara desimal, DMS, dan UTM</span></button>
+    <button class="pm-action" type="button"><span class="pm-action__icon"><svg class="pm-i" aria-hidden="true"><use href="#i-polygon"/></svg></span><span class="pm-action__title">Hitung luas</span><span class="pm-action__text">Dari koordinat, gambar, atau berkas</span></button>
+    <div class="pm-card"><div class="g-row" style="justify-content:space-between"><h4 class="pm-sub" style="margin:0">Peta patroli A</h4><span class="pm-badge pm-badge--primary">Tersimpan</span></div>
+      <p class="pm-caption" style="margin:4px 0 12px">Dibuka 27 November, 3 layer</p>
+      <div class="g-row"><button class="pm-btn pm-btn--secondary pm-btn--sm" type="button">Buka</button><button class="pm-btn pm-btn--text pm-btn--sm" type="button">Ganti nama</button></div></div>
+  </div>
+
+  <h3>Chip dan lencana</h3>
+  <div class="g-demo g-row">
+    <button class="pm-chip" type="button" aria-pressed="true">Poligon</button><button class="pm-chip" type="button" aria-pressed="false">Garis</button><button class="pm-chip" type="button" aria-pressed="false">Titik</button>
+    <span class="pm-badge">12 fitur</span><span class="pm-badge pm-badge--primary">WGS 84</span><span class="pm-badge pm-badge--warning">3 catatan data</span><span class="pm-badge pm-badge--danger">Gagal dibaca</span>
+    <span class="pm-badge"><svg class="pm-i pm-i--sm" style="width:14px;height:14px" aria-hidden="true"><use href="#i-wifi-off"/></svg>Offline</span>
+  </div>
+
+  <h3>Pesan dan notifikasi</h3>
+  <div class="g-demo g-col">
+    <div class="pm-alert pm-alert--info" role="status"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-info"/></svg><span><span class="pm-alert__title">Sistem koordinat dibaca dari .prj</span>WGS 84 / UTM zona 48S. Tidak perlu ekspor ulang.</span></div>
+    <div class="pm-alert pm-alert--warning" role="status"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-alert"/></svg><span><span class="pm-alert__title">Garis poligon saling berpotongan</span>Urutan titik mungkin salah. Periksa Petak 12 dan Petak 14.</span></div>
+    <div class="pm-alert pm-alert--danger" role="alert"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-alert"/></svg><span><span class="pm-alert__title">Proyeksi belum didukung</span>Pilih sistem koordinat secara manual, atau isi kode EPSG-nya.</span></div>
+    <div class="pm-alert pm-alert--success" role="status"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg><span><span class="pm-alert__title">Proyek disimpan</span>Perubahan terakhir tersimpan di perangkat ini.</span></div>
+    <div class="g-toastzone"><button class="pm-btn pm-btn--secondary pm-btn--sm" type="button" id="toastBtn">Tampilkan notifikasi singkat</button>
+      <span class="pm-toast" id="toastDemo" role="status" hidden style="margin-left:12px"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Koordinat tersalin</span></div>
+    <p class="g-cap">Pesan galat menjelaskan apa yang salah dan cara memperbaikinya, tanpa meminta maaf dan tanpa kalimat yang samar. Notifikasi singkat memakai kata kerja yang sama dengan tombolnya: tombol Salin menghasilkan "Tersalin".</p>
+  </div>
+
+  <h3>Memuat</h3>
+  <div class="g-demo g-col">
+    <div class="pm-loading" role="status"><span class="pm-spinner" aria-hidden="true"></span><span>Membaca shapefile lahan.shp...</span></div>
+    <div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" aria-label="Kemajuan perhitungan"><div class="pm-progress"><span id="progBar" style="--v:40%"></span></div></div>
+    <div class="g-row"><span class="pm-body-sm" id="progLabel">Menghitung luas dan memeriksa data... 40%</span><button class="pm-btn pm-btn--secondary pm-btn--sm" type="button" id="progBtn">Ulangi simulasi</button></div>
+    <p class="g-cap">Setiap proses lebih dari satu detik menampilkan teks tahap yang sedang berjalan. Persen hanya dipakai jika benar-benar bisa dihitung.</p>
+  </div>
+
+  <h3>Keadaan kosong</h3>
+  <div class="g-demo"><div class="pm-empty">
+    <svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 62C25 42 45 72 70 52S105 32 116 42"/><path d="M4 50C25 30 45 60 70 40S105 20 116 30"/><path d="M4 38C25 18 45 48 70 28S105 8 116 18"/></svg>
+    <div class="pm-empty__title">Belum ada layer</div>
+    <div class="pm-empty__text">Impor berkas SHP, KML, GeoJSON, atau GPX, atau kirim hasil dari menu Koordinat.</div>
+    <button class="pm-btn pm-btn--primary" type="button"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-upload"/></svg>Impor berkas</button>
+  </div></div>
+
+  <h3>Daftar, langkah, area unggah, dialog, dan menu</h3>
+  <p>Komponen tambahan yang muncul saat wireframe disusun. Dialog tampil sebagai bottom sheet di layar sempit.</p>
+  <div class="g-cols">
+    <div class="g-col">
+      <div class="pm-list">
+        <button class="pm-row" type="button"><span class="pm-row__icon"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-map"/></svg></span><span class="pm-row__main"><span class="pm-row__title">Peta patroli A</span><span class="pm-row__meta">Terakhir dibuka 27 November, 3 layer</span></span><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <button class="pm-row" type="button"><span class="pm-row__icon"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-map"/></svg></span><span class="pm-row__main"><span class="pm-row__title">Lokasi temuan B</span><span class="pm-row__meta">Terakhir dibuka 25 November, 2 layer</span></span><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      </div>
+      <ol class="pm-steps"><li class="pm-step" data-done><span class="pm-step__n">&#10003;</span>Masukkan koordinat</li><li class="pm-step" aria-current="step"><span class="pm-step__n">2</span>Pilih format</li><li class="pm-step"><span class="pm-step__n">3</span>Atur sistem koordinat</li></ol>
+      <div class="pm-dropzone"><span style="color:var(--pm-primary)"><svg class="pm-i" aria-hidden="true"><use href="#i-upload"/></svg></span><div class="pm-sub">Seret berkas ke sini</div><div class="pm-caption">atau pilih dari penyimpanan perangkat</div><button class="pm-btn pm-btn--secondary" type="button">Pilih berkas</button></div>
+    </div>
+    <div class="g-col">
+      <div class="pm-dialog" role="group" aria-label="Contoh dialog"><h2>Hapus proyek?</h2><p class="pm-body" style="margin:0">Proyek "Lokasi temuan B" dan pengaturan petanya dihapus dari perangkat ini. Tindakan ini tidak bisa dibatalkan.</p><div class="pm-dialog__actions"><button class="pm-btn pm-btn--text" type="button">Batal</button><button class="pm-btn pm-btn--danger" type="button">Hapus proyek</button></div></div>
+      <div class="pm-menu" style="position:static; width:220px" role="menu" aria-label="Contoh menu"><button type="button" role="menuitem"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-folder"/></svg>Buka</button><button type="button" role="menuitem"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-pencil"/></svg>Ganti nama</button><button type="button" role="menuitem"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-copy"/></svg>Gandakan</button><button type="button" role="menuitem" data-danger><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-trash"/></svg>Hapus</button></div>
+    </div>
+  </div>
+
+  <h3>Tabel</h3>
+  <p>Pada lebar 768 px ke atas tabel tampil biasa. Di bawahnya setiap baris berubah menjadi kartu, sehingga tidak perlu menggeser ke samping.</p>
+  <div class="g-cols">
+    <div><div class="pm-wrap" style="width:100%; max-width:360px"><div class="pm-tablewrap"><table class="pm-table pm-table--cards">
+      <thead><tr><th>No</th><th>Objek</th><th class="pm-r">Luas (ha)</th><th class="pm-r">Keliling (m)</th></tr></thead>
+      <tbody>
+        <tr><td data-label="No">1</td><td data-label="Objek">Area A</td><td class="pm-r" data-label="Luas (ha)">12,45</td><td class="pm-r" data-label="Keliling (m)">1.520</td></tr>
+        <tr><td data-label="No">2</td><td data-label="Objek">Area B</td><td class="pm-r" data-label="Luas (ha)">8,32</td><td class="pm-r" data-label="Keliling (m)">1.210</td></tr>
+      </tbody>
+      <tfoot><tr><td data-label="">&nbsp;</td><td data-label="Total">Total</td><td class="pm-r" data-label="Luas (ha)">20,77</td><td class="pm-r" data-label="Keliling (m)">2.730</td></tr></tfoot>
+    </table></div></div><p class="g-cap">Lebar 360 px: tampil sebagai kartu.</p></div>
+    <div><div class="pm-wrap" style="width:100%; min-width:0"><div class="pm-tablewrap" style="min-width:0"><table class="pm-table pm-table--cards">
+      <thead><tr><th>No</th><th>Objek</th><th class="pm-r">Luas (ha)</th><th class="pm-r">Keliling (m)</th></tr></thead>
+      <tbody>
+        <tr><td data-label="No">1</td><td data-label="Objek">Area A</td><td class="pm-r" data-label="Luas (ha)">12,45</td><td class="pm-r" data-label="Keliling (m)">1.520</td></tr>
+        <tr><td data-label="No">2</td><td data-label="Objek">Area B</td><td class="pm-r" data-label="Luas (ha)">8,32</td><td class="pm-r" data-label="Keliling (m)">1.210</td></tr>
+      </tbody>
+      <tfoot><tr><td data-label="">&nbsp;</td><td data-label="Total">Total</td><td class="pm-r" data-label="Luas (ha)">20,77</td><td class="pm-r" data-label="Keliling (m)">2.730</td></tr></tfoot>
+    </table></div></div><p class="g-cap">Mengikuti lebar halaman: tabel di layar lebar, kartu di layar sempit.</p></div>
+  </div>
+</section>
+
+<section id="navigasi">
+  <h2>Navigasi</h2>
+  <p>Lima menu yang sama di semua perangkat: Beranda, Koordinat, Pengukuran, Peta, Berkas. Pengaturan dan Bantuan ada di bagian bawah sidebar dan di tombol pengaturan pada header.</p>
+  <div class="g-demo g-static">
+    <div class="g-row" style="align-items:flex-start; gap:24px">
+      <div><nav class="pm-side" aria-label="Contoh sidebar">
+        <div class="pm-side__head"><span class="pm-logo"><svg aria-hidden="true"><use href="#pm-logo"/></svg><span>Patok Maps</span></span></div>
+        <a class="pm-nav-item" href="#" title="Beranda"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-home"/></svg><span class="pm-nav-label">Beranda</span></a>
+        <a class="pm-nav-item" href="#" aria-current="page" title="Koordinat"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-crosshair"/></svg><span class="pm-nav-label">Koordinat</span></a>
+        <a class="pm-nav-item" href="#" title="Pengukuran"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-ruler"/></svg><span class="pm-nav-label">Pengukuran</span></a>
+        <a class="pm-nav-item" href="#" title="Peta"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-map"/></svg><span class="pm-nav-label">Peta</span></a>
+        <a class="pm-nav-item" href="#" title="Berkas"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-folder"/></svg><span class="pm-nav-label">Berkas</span></a>
+        <span class="pm-side__spacer"></span>
+        <a class="pm-nav-item" href="#" title="Pengaturan"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-sliders"/></svg><span class="pm-nav-label">Pengaturan</span></a>
+        <a class="pm-nav-item" href="#" title="Bantuan"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-help"/></svg><span class="pm-nav-label">Bantuan</span></a>
+      </nav><p class="g-cap">Sidebar desktop, 1024 px ke atas</p></div>
+      <div><nav class="pm-side pm-side--collapsed" aria-label="Contoh sidebar diperkecil">
+        <div class="pm-side__head" style="justify-content:center"><span class="pm-logo"><svg aria-hidden="true"><use href="#pm-logo"/></svg></span></div>
+        <a class="pm-nav-item" href="#" title="Beranda"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-home"/></svg><span class="pm-nav-label">Beranda</span></a>
+        <a class="pm-nav-item" href="#" aria-current="page" title="Koordinat"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-crosshair"/></svg><span class="pm-nav-label">Koordinat</span></a>
+        <a class="pm-nav-item" href="#" title="Pengukuran"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-ruler"/></svg><span class="pm-nav-label">Pengukuran</span></a>
+        <a class="pm-nav-item" href="#" title="Peta"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-map"/></svg><span class="pm-nav-label">Peta</span></a>
+        <a class="pm-nav-item" href="#" title="Berkas"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-folder"/></svg><span class="pm-nav-label">Berkas</span></a>
+      </nav><p class="g-cap">Diperkecil, tablet</p></div>
+      <div style="flex:1; min-width:260px">
+        <nav class="pm-bottomnav" aria-label="Contoh navigasi bawah">
+          <a class="pm-bn-item" href="#"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-home"/></svg></span><span class="pm-bn-label">Beranda</span></a>
+          <a class="pm-bn-item" href="#" aria-current="page"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-crosshair"/></svg></span><span class="pm-bn-label">Koordinat</span></a>
+          <a class="pm-bn-item" href="#"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-ruler"/></svg></span><span class="pm-bn-label">Pengukuran</span></a>
+          <a class="pm-bn-item" href="#"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-map"/></svg></span><span class="pm-bn-label">Peta</span></a>
+          <a class="pm-bn-item" href="#"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="pm-bn-label">Berkas</span></a>
+        </nav><p class="g-cap">Navigasi bawah Android. Nama menu ditulis lengkap, bukan disingkat.</p>
+        <div style="margin-top:20px"><div class="pm-tabs" role="tablist" aria-label="Contoh sub-bagian"><button type="button" role="tab" aria-selected="true">Satu titik</button><button type="button" role="tab" aria-selected="false">Banyak titik</button></div>
+        <p class="g-cap">Sub-bagian di dalam satu menu memakai tab di bawah header halaman.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="peta">
+  <h2>Komponen peta</h2>
+  <p>Peta adalah ruang kerja utama. Di desktop alatnya tampil sebagai toolbar. Di Android alat disembunyikan di balik tombol, dan informasi objek muncul di bottom sheet supaya peta tetap luas.</p>
+
+  <h3>Toolbar desktop dan bilah status</h3>
+  <div class="g-mapdemo" style="height:440px"><svg class="pm-mapart" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#pm-mapart"/></svg>
+    <div class="pm-maptools" role="toolbar" aria-label="Alat peta" aria-orientation="vertical">
+      <button class="pm-btn pm-btn--icon" type="button" aria-pressed="true" aria-label="Pilih objek"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-pointer"/></svg></button>
+      <button class="pm-btn pm-btn--icon" type="button" aria-label="Tambah titik"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-pin"/></svg></button>
+      <button class="pm-btn pm-btn--icon" type="button" aria-label="Gambar garis"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-line"/></svg></button>
+      <button class="pm-btn pm-btn--icon" type="button" aria-label="Gambar poligon"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-polygon"/></svg></button>
+      <hr>
+      <button class="pm-btn pm-btn--icon" type="button" aria-label="Ukur jarak"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-ruler"/></svg></button>
+      <button class="pm-btn pm-btn--icon" type="button" aria-label="Ukur azimut"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-compass"/></svg></button>
+      <hr>
+      <button class="pm-btn pm-btn--icon" type="button" aria-label="Hapus objek"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-trash"/></svg></button>
+    </div>
+    <div class="pm-statusbar"><span class="pm-mono">-6.208763, 106.845599</span><span class="pm-statusbar__sp"></span><span>Skala 1:25.000</span><span>WGS 84 / UTM 48S</span><span class="pm-badge"><svg class="pm-i" style="width:14px;height:14px" aria-hidden="true"><use href="#i-wifi-off"/></svg>Offline</span></div>
+  </div>
+
+  <h3>Tombol melayang dan bottom sheet di Android</h3>
+  <p>Bottom sheet punya tiga keadaan. Coba pilihan di bawah.</p>
+  <div class="g-row" style="margin-bottom:8px"><div class="pm-seg" role="group" aria-label="Keadaan bottom sheet">
+    <button type="button" data-sheet-state="peek" aria-pressed="false">Ringkas</button><button type="button" data-sheet-state="half" aria-pressed="true">Setengah</button><button type="button" data-sheet-state="full" aria-pressed="false">Penuh</button></div></div>
+  <div class="g-mapdemo" style="max-width:360px; height:520px"><svg class="pm-mapart" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#pm-mapart"/></svg>
+    <div class="pm-mapsearch"><div class="pm-search"><svg class="pm-i" aria-hidden="true"><use href="#i-search"/></svg><input class="pm-input" type="search" placeholder="Cari lokasi atau koordinat" aria-label="Cari lokasi"></div></div>
+    <div class="pm-fabgroup" style="bottom:auto; top:72px">
+      <button class="pm-btn pm-btn--fab" type="button" aria-label="Layer"><svg class="pm-i" aria-hidden="true"><use href="#i-layers"/></svg></button>
+      <button class="pm-btn pm-btn--fab" type="button" aria-label="Pengukuran"><svg class="pm-i" aria-hidden="true"><use href="#i-ruler"/></svg></button>
+      <button class="pm-btn pm-btn--fab" type="button" aria-label="Lokasi saya"><svg class="pm-i" aria-hidden="true"><use href="#i-locate"/></svg></button>
+      <button class="pm-btn pm-btn--fab pm-btn--primary" type="button" aria-label="Tambah titik"><svg class="pm-i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    </div>
+    <div class="pm-sheet" id="sheetDemo" data-state="half" role="dialog" aria-label="Informasi objek">
+      <div class="pm-sheet__handle"></div>
+      <div class="g-row" style="justify-content:space-between; margin-bottom:8px"><h4 class="pm-sub" style="margin:0">Petak 12</h4><span class="pm-badge pm-badge--primary">Poligon</span></div>
+      <dl class="pm-kv"><dt>Luas</dt><dd>12,4500 ha</dd><dt>Keliling</dt><dd>1.520,40 m</dd><dt>Sistem koordinat</dt><dd>WGS 84 / UTM 48S</dd><dt>Catatan data</dt><dd>Tidak ada</dd></dl>
+      <div class="g-row" style="margin-top:16px"><button class="pm-btn pm-btn--primary pm-btn--sm" type="button">Tabel koordinat</button><button class="pm-btn pm-btn--secondary pm-btn--sm" type="button">Ekspor</button></div>
+    </div>
+  </div>
+
+  <h3>Daftar layer dan panel informasi</h3>
+  <div class="g-cols g-static">
+    <aside class="pm-panel" aria-label="Contoh daftar layer"><div class="pm-panel__head"><h4 class="pm-sub" style="margin:0">Layer</h4><button class="pm-btn pm-btn--tonal pm-btn--sm" type="button"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-plus"/></svg>Tambah</button></div>
+      <div class="pm-layer" aria-selected="true"><input type="checkbox" checked aria-label="Tampilkan Batas kawasan"><span class="pm-layer__sw" style="background:#2E86AB"></span><span class="pm-layer__name">Batas kawasan<span class="pm-layer__meta">24 poligon, 1.204,80 ha</span></span><button class="pm-btn pm-btn--icon" style="width:36px;height:36px" type="button" aria-label="Menu layer"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+      <div class="pm-layer"><input type="checkbox" checked aria-label="Tampilkan Jalur patroli"><span class="pm-layer__sw" style="background:#E4572E"></span><span class="pm-layer__name">Jalur patroli<span class="pm-layer__meta">6 garis, 18,2 km</span></span><button class="pm-btn pm-btn--icon" style="width:36px;height:36px" type="button" aria-label="Menu layer"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+      <div class="pm-layer"><input type="checkbox" aria-label="Tampilkan Titik temuan"><span class="pm-layer__sw" style="background:#6A4C93"></span><span class="pm-layer__name">Titik temuan<span class="pm-layer__meta">41 titik, disembunyikan</span></span><button class="pm-btn pm-btn--icon" style="width:36px;height:36px" type="button" aria-label="Menu layer"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-more"/></svg></button></div>
+    </aside>
+    <aside class="pm-inspector" aria-label="Contoh panel informasi objek"><div class="g-row" style="justify-content:space-between; margin-bottom:12px"><h4 class="pm-sub" style="margin:0">Petak 12</h4><button class="pm-btn pm-btn--icon" style="width:36px;height:36px" type="button" aria-label="Tutup panel"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <dl class="pm-kv"><dt>Jenis</dt><dd>Poligon</dd><dt>Luas</dt><dd>12,4500 ha</dd><dt>Keliling</dt><dd>1.520,40 m</dd><dt>Zona UTM</dt><dd>48 Selatan</dd></dl>
+      <div class="g-col" style="margin-top:16px"><button class="pm-btn pm-btn--secondary pm-btn--sm pm-btn--block" type="button"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-table"/></svg>Tabel koordinat</button><button class="pm-btn pm-btn--text pm-btn--sm pm-btn--block" type="button">Hapus objek</button></div>
+    </aside>
+  </div>
+</section>
+
+<section id="responsif">
+  <h2>Tata letak responsif</h2>
+  <p>Tiga bingkai di bawah memakai markup dan gaya yang sama. Tata letaknya berubah sendiri menurut lebar bingkai: di bawah 768 px navigasi bawah dan bottom sheet, mulai 768 px sidebar diperkecil dan toolbar, mulai 1024 px sidebar penuh dengan panel layer dan panel informasi.</p>
+  <div class="g-note">Isi bingkai hanya contoh bentuk, bukan halaman yang sudah jadi. Wireframe lengkap tiap menu adalah langkah berikutnya.</div>
+
+  <h3>Smartphone, 360 px</h3>
+  <div class="g-frame-scroll"><div class="g-frame g-frame--phone"><div class="pm-wrap" data-frame></div></div></div>
+  <h3>Tablet, 768 px</h3>
+  <div class="g-frame-scroll"><div class="g-frame g-frame--tablet"><div class="pm-wrap" data-frame></div></div></div>
+  <h3>Desktop, 1120 px</h3>
+  <div class="g-frame-scroll"><div class="g-frame g-frame--desktop"><div class="pm-wrap" data-frame></div></div></div>
+  <p class="g-cap">Pada layar kecil, bingkai tablet dan desktop bisa digeser ke samping.</p>
+</section>
+
+<section id="kualitas">
+  <h2>Standar kualitas sebelum fitur dirilis</h2>
+  <p>Setiap fitur baru lolos daftar ini. Daftar ini sekaligus menjadi acuan uji.</p>
+  <div class="g-cols">
+    <div><h4>Desktop</h4><ul class="g-check">
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Tidak ada komponen yang bertumpuk</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Tabel terbaca penuh</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Peta punya ruang yang cukup</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Panel bisa dibuka dan ditutup</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Semua bisa dioperasikan dengan papan ketik, fokus terlihat</li></ul></div>
+    <div><h4>Smartphone</h4><ul class="g-check">
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Semua tombol mudah disentuh (48 px)</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Tidak ada gulir ke samping yang tidak perlu</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Formulir tidak terlalu panjang</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Peta tidak tertutup navigasi</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Berkas bisa dipilih dari penyimpanan HP</li></ul></div>
+    <div><h4>Fungsional</h4><ul class="g-check">
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Data tidak hilang saat berpindah menu</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Hasil perhitungan tetap akurat</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Impor dan ekspor berjalan</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Kesalahan input ditangani dengan pesan yang jelas</li>
+      <li><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-check"/></svg>Penggunaan offline diuji secara nyata</li></ul></div>
+  </div>
+</section>
+
+<section id="berkas">
+  <h2>Token dan berkas</h2>
+  <p>Semua nilai di halaman ini berasal dari satu sumber dan diekspor sebagai variabel CSS untuk web dan sebagai JSON untuk dipetakan ke tema Android. Dengan begitu warna, jarak, dan radius di kedua platform tidak bisa berbeda diam-diam.</p>
+  <div class="g-row" style="margin-bottom:8px"><button class="pm-btn pm-btn--secondary pm-btn--sm" type="button" id="copyTokens">Salin potongan token</button></div>
+  <pre class="g-pre" id="tokensPre" tabindex="0">/* Patok Maps: token desain (dibuat oleh build.py dari satu sumber palet).
+   Tema mengikuti pengaturan perangkat; atur data-theme=&quot;light&quot; atau &quot;dark&quot; pada &lt;html&gt; untuk memaksa. */
+:root {
+  color-scheme: light;
+  --pm-font: &quot;Inter&quot;, ui-sans-serif, system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, sans-serif;
+  --pm-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --pm-fs-title: 1.5rem;      /* 24 px, judul halaman */
+  --pm-fs-section: 1.125rem;  /* 18 px, judul bagian */
+  --pm-fs-sub: 1rem;          /* 16 px, subjudul */
+  --pm-fs-body: 1rem;         /* 16 px, isi (HP) */
+  --pm-fs-body-sm: 0.875rem;  /* 14 px, isi padat, tabel, tombol */
+  --pm-fs-caption: 0.8125rem; /* 13 px, keterangan */
+  --pm-s1: 4px; --pm-s2: 8px; --pm-s3: 12px; --pm-s4: 16px; --pm-s5: 24px; --pm-s6: 32px; --pm-s7: 48px;
+  --pm-r-control: 10px; --pm-r-card: 12px; --pm-r-sheet: 16px; --pm-r-full: 999px;
+  --pm-tap: 48px; --pm-control-h: 48px; --pm-control-h-compact: 40px;
+  --pm-sidebar-w: 248px; --pm-rail-w: 72px; --pm-topbar-h: 56px; --pm-bottomnav-h: 64px;
+  --pm-dur: 150ms;
+  --pm-bg: #F2F5F3;
+  --pm-surface: #FFFFFF;
+  --pm-surface-2: #F7F9F8;
+  --pm-border: #D9E1DD;
+  --pm-border-strong: #788F84;
+  --pm-text: #1C2723;
+  --pm-muted: #53635B;
+  --pm-primary: #1D5A42;
+  --pm-primary-hover: #164735;
+  --pm-primary-tonal: #E0EEE7;
+  --pm-on-primary: #FFFFFF;
+  --pm-secondary: #15767A;
+  --pm-secondary-tonal: #DDF0F0;
+  --pm-danger: #B3261E;
+  --pm-danger-bg: #FCE8E6;
+  --pm-warning: #7A4B00;
+  --pm-warning-bg: #FFF1D1;
+  --pm-success: #1B6B43;
+  --pm-success-bg: #E1F3E8;
+  --pm-info: #1B5FB5;
+  --pm-info-bg: #E3EEFB;
+  --pm-focus: #1B6FD1;
+  --pm-accent: #C0322A;
+  --pm-on-danger: #FFFFFF;
+  --pm-map-bg: #E7EEEA;
+  --pm-map-line: #BCCDC3;
+  --pm-map-water: #BCDDE0;</pre>
+  <dl class="g-dl" style="margin-top:20px">
+    <dt>patok-tokens.css</dt><dd>Token tema terang dan gelap, ditambah gaya semua komponen di halaman ini.</dd>
+    <dt>patok-tokens.json</dt><dd>Nilai yang sama dalam bentuk data, untuk dipetakan ke tema Android (warna, jarak, radius, ukuran huruf).</dd>
+  </dl>
+  <div class="g-note">Satuan di JSON adalah piksel CSS. Di Android jadikan pedoman visual dalam dp dan sp, jangan disalin mentah-mentah.</div>
+</section>
+
+</main>
+</div>
+
+<template id="tpl-shell">
+<div class="pm-shell">
+  <aside class="pm-side" aria-label="Menu utama">
+    <div class="pm-side__head"><span class="pm-logo"><svg aria-hidden="true"><use href="#pm-logo"/></svg><span>Patok Maps</span></span></div>
+    <a class="pm-nav-item" href="#" title="Beranda"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-home"/></svg><span class="pm-nav-label">Beranda</span></a>
+    <a class="pm-nav-item" href="#" title="Koordinat"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-crosshair"/></svg><span class="pm-nav-label">Koordinat</span></a>
+    <a class="pm-nav-item" href="#" title="Pengukuran"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-ruler"/></svg><span class="pm-nav-label">Pengukuran</span></a>
+    <a class="pm-nav-item" href="#" aria-current="page" title="Peta"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-map"/></svg><span class="pm-nav-label">Peta</span></a>
+    <a class="pm-nav-item" href="#" title="Berkas"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-folder"/></svg><span class="pm-nav-label">Berkas</span></a>
+    <span class="pm-side__spacer"></span>
+    <a class="pm-nav-item" href="#" title="Pengaturan"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-sliders"/></svg><span class="pm-nav-label">Pengaturan</span></a>
+    <a class="pm-nav-item" href="#" title="Bantuan"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-help"/></svg><span class="pm-nav-label">Bantuan</span></a>
+  </aside>
+  <div class="pm-main">
+    <header class="pm-topbar"><div class="pm-topbar__title" role="heading" aria-level="2">Peta patroli A</div>
+      <button class="pm-btn pm-btn--icon" type="button" aria-label="Cari"><svg class="pm-i" aria-hidden="true"><use href="#i-search"/></svg></button>
+      <button class="pm-btn pm-btn--icon" type="button" aria-label="Pengaturan"><svg class="pm-i" aria-hidden="true"><use href="#i-sliders"/></svg></button></header>
+    <div class="pm-work">
+      <aside class="pm-panel" aria-label="Layer"><div class="pm-panel__head"><h4 class="pm-sub" style="margin:0">Layer</h4><button class="pm-btn pm-btn--tonal pm-btn--sm" type="button"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-plus"/></svg>Tambah</button></div>
+        <div class="pm-layer" aria-selected="true"><input type="checkbox" checked aria-label="Tampilkan Batas kawasan"><span class="pm-layer__sw" style="background:#2E86AB"></span><span class="pm-layer__name">Batas kawasan<span class="pm-layer__meta">24 poligon</span></span><span></span></div>
+        <div class="pm-layer"><input type="checkbox" checked aria-label="Tampilkan Jalur patroli"><span class="pm-layer__sw" style="background:#E4572E"></span><span class="pm-layer__name">Jalur patroli<span class="pm-layer__meta">6 garis</span></span><span></span></div>
+        <div class="pm-layer"><input type="checkbox" aria-label="Tampilkan Titik temuan"><span class="pm-layer__sw" style="background:#6A4C93"></span><span class="pm-layer__name">Titik temuan<span class="pm-layer__meta">41 titik</span></span><span></span></div>
+      </aside>
+      <div class="pm-map"><svg class="pm-mapart" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#pm-mapart"/></svg>
+        <div class="pm-maptools" role="toolbar" aria-label="Alat peta" aria-orientation="vertical">
+          <button class="pm-btn pm-btn--icon" type="button" aria-pressed="true" aria-label="Pilih objek"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-pointer"/></svg></button>
+          <button class="pm-btn pm-btn--icon" type="button" aria-label="Tambah titik"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-pin"/></svg></button>
+          <button class="pm-btn pm-btn--icon" type="button" aria-label="Gambar poligon"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-polygon"/></svg></button>
+          <hr>
+          <button class="pm-btn pm-btn--icon" type="button" aria-label="Ukur jarak"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-ruler"/></svg></button>
+          <button class="pm-btn pm-btn--icon" type="button" aria-label="Hapus objek"><svg class="pm-i pm-i--sm" aria-hidden="true"><use href="#i-trash"/></svg></button>
+        </div>
+        <div class="pm-mapsearch"><div class="pm-search"><svg class="pm-i" aria-hidden="true"><use href="#i-search"/></svg><input class="pm-input" type="search" placeholder="Cari lokasi atau koordinat" aria-label="Cari lokasi"></div></div>
+        <div class="pm-fabgroup" style="bottom:calc(112px + 12px)">
+          <button class="pm-btn pm-btn--fab" type="button" aria-label="Layer"><svg class="pm-i" aria-hidden="true"><use href="#i-layers"/></svg></button>
+          <button class="pm-btn pm-btn--fab" type="button" aria-label="Lokasi saya"><svg class="pm-i" aria-hidden="true"><use href="#i-locate"/></svg></button>
+          <button class="pm-btn pm-btn--fab pm-btn--primary" type="button" aria-label="Tambah titik"><svg class="pm-i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        </div>
+        <div class="pm-sheet" data-state="peek" role="dialog" aria-label="Informasi objek"><div class="pm-sheet__handle"></div>
+          <div class="g-row" style="justify-content:space-between"><h4 class="pm-sub" style="margin:0">Petak 12</h4><span class="pm-caption">12,4500 ha</span></div></div>
+      </div>
+      <aside class="pm-inspector" aria-label="Informasi objek"><h4 class="pm-sub" style="margin:0 0 12px">Petak 12</h4>
+        <dl class="pm-kv"><dt>Jenis</dt><dd>Poligon</dd><dt>Luas</dt><dd>12,4500 ha</dd><dt>Keliling</dt><dd>1.520,40 m</dd><dt>Zona UTM</dt><dd>48 Selatan</dd></dl>
+        <div class="g-col" style="margin-top:16px"><button class="pm-btn pm-btn--secondary pm-btn--sm pm-btn--block" type="button">Tabel koordinat</button></div>
+      </aside>
+    </div>
+    <div class="pm-statusbar"><span class="pm-mono">-6.208763, 106.845599</span><span class="pm-statusbar__sp"></span><span>Skala 1:25.000</span><span>WGS 84 / UTM 48S</span></div>
+  </div>
+  <nav class="pm-bottomnav" aria-label="Menu utama">
+    <a class="pm-bn-item" href="#"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-home"/></svg></span><span class="pm-bn-label">Beranda</span></a>
+    <a class="pm-bn-item" href="#"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-crosshair"/></svg></span><span class="pm-bn-label">Koordinat</span></a>
+    <a class="pm-bn-item" href="#"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-ruler"/></svg></span><span class="pm-bn-label">Pengukuran</span></a>
+    <a class="pm-bn-item" href="#" aria-current="page"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-map"/></svg></span><span class="pm-bn-label">Peta</span></a>
+    <a class="pm-bn-item" href="#"><span class="pm-bn-icon"><svg class="pm-i" aria-hidden="true"><use href="#i-folder"/></svg></span><span class="pm-bn-label">Berkas</span></a>
+  </nav>
+</div>
+</template>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+
+  /* tema */
+  var seg = $('#themeSeg');
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-theme]'); if (!b) return;
+    $$('button', seg).forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+    if (b.dataset.theme === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', b.dataset.theme);
+  });
+
+  /* bingkai pratinjau: satu templat, tiga lebar */
+  var tpl = $('#tpl-shell');
+  $$('[data-frame]').forEach(function (el) { el.appendChild(tpl.content.cloneNode(true)); });
+
+  /* menu: pilih item aktif */
+  document.addEventListener('click', function (e) {
+    var n = e.target.closest('.pm-nav-item, .pm-bn-item');
+    if (n) {
+      e.preventDefault();
+      var group = n.closest('.pm-side, .pm-bottomnav');
+      if (group) $$('.pm-nav-item, .pm-bn-item', group).forEach(function (x) { x.removeAttribute('aria-current'); });
+      n.setAttribute('aria-current', 'page');
+    }
+    var sb = e.target.closest('.pm-seg button');
+    if (sb) { $$('button', sb.parentNode).forEach(function (x) { x.setAttribute(x.hasAttribute('aria-checked') ? 'aria-checked' : 'aria-pressed', x === sb ? 'true' : 'false'); }); }
+    var tb = e.target.closest('.pm-tabs button');
+    if (tb) { $$('button', tb.parentNode).forEach(function (x) { x.setAttribute('aria-selected', x === tb ? 'true' : 'false'); }); }
+    var ch = e.target.closest('.pm-chip');
+    if (ch) ch.setAttribute('aria-pressed', ch.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    var tool = e.target.closest('.pm-maptools .pm-btn--icon');
+    if (tool) { $$('.pm-btn--icon', tool.parentNode).forEach(function (x) { x.removeAttribute('aria-pressed'); }); tool.setAttribute('aria-pressed', 'true'); }
+    var ly = e.target.closest('.pm-layer');
+    if (ly && !e.target.closest('input,button')) { $$('.pm-layer', ly.parentNode).forEach(function (x) { x.setAttribute('aria-selected', x === ly ? 'true' : 'false'); }); }
+    var st = e.target.closest('[data-sheet-state]');
+    if (st) { $('#sheetDemo').setAttribute('data-state', st.dataset.sheetState); $$('[data-sheet-state]').forEach(function (x) { x.setAttribute('aria-pressed', x === st ? 'true' : 'false'); }); }
+  });
+
+  /* toast */
+  var toast = $('#toastDemo');
+  $('#toastBtn').addEventListener('click', function () { toast.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(function () { toast.hidden = true; }, 2600); });
+
+  /* progres */
+  var bar = $('#progBar'), label = $('#progLabel'), pbtn = $('#progBtn'), timer = null;
+  pbtn.addEventListener('click', function () {
+    if (timer) return;
+    var v = 0; pbtn.disabled = true;
+    timer = setInterval(function () {
+      v += 7; if (v >= 100) { v = 100; clearInterval(timer); timer = null; pbtn.disabled = false; }
+      bar.style.setProperty('--v', v + '%'); label.textContent = 'Menghitung luas dan memeriksa data... ' + v + '%';
+      bar.parentNode.setAttribute('aria-valuenow', v);
+    }, 140);
+  });
+
+  /* salin token */
+  var copy = $('#copyTokens');
+  copy.addEventListener('click', function () {
+    var old = copy.textContent;
+    navigator.clipboard.writeText($('#tokensPre').textContent).then(function () { copy.textContent = 'Tersalin'; }, function () { copy.textContent = 'Gagal menyalin'; });
+    setTimeout(function () { copy.textContent = old; }, 1400);
+  });
+
+  /* tombol sibuk */
+  var busy = $('#busyBtn');
+  busy.addEventListener('click', function () {
+    busy.setAttribute('aria-busy', 'true'); busy.disabled = true; var t = busy.textContent; busy.textContent = 'Menyimpan...';
+    setTimeout(function () { busy.removeAttribute('aria-busy'); busy.disabled = false; busy.textContent = t; }, 1600);
+  });
+})();
+
+</script>
+</body>
+</html>
